@@ -1,10 +1,10 @@
 {
-  "name": "Reptes personals",
-  "short_name": "Reptes",
+  "name": "Tornar · disciplina",
+  "short_name": "Tornar",
   "lang": "ca",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#f6f5f1",
-  "theme_color": "#14532d",
+  "background_color": "#f5f3ef",
+  "theme_color": "#3b2f4a",
   "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
 }

@@ -3,164 +3,107 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#14532d">
-<title>Reptes</title>
+<meta name="theme-color" content="#3b2f4a">
+<title>Tornar</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
   :root{
-    --bg:#f6f5f1; --card:#fff; --ink:#1c1c1a; --muted:#6b6a64; --line:#e4e2da;
-    --accent:#14532d; --accent-soft:#dcefe2; --warn:#b45309; --bad:#b91c1c;
-    --radius:14px;
+    --bg:#f5f3ef; --card:#fff; --ink:#1f1c22; --muted:#6f6a72; --line:#e5e1db;
+    --accent:#3b2f4a; --accent-soft:#ebe5f1; --ok:#2f6b45; --ok-soft:#e1efe5; --radius:14px;
   }
   @media (prefers-color-scheme: dark){
-    :root{ --bg:#141513; --card:#1e201d; --ink:#ecebe6; --muted:#9c9b94; --line:#2f312d;
-      --accent:#4ade80; --accent-soft:#1f3a29; }
+    :root{ --bg:#151317; --card:#1f1c22; --ink:#ece9ef; --muted:#9e98a3; --line:#312d35;
+      --accent:#c4b2dc; --accent-soft:#2d2636; --ok:#7fd39b; --ok-soft:#1f3326; }
   }
   *{box-sizing:border-box}
-  html,body{margin:0;background:var(--bg);color:var(--ink);
-    font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-  header{padding:18px 18px 6px; max-width:720px; margin:0 auto}
-  header h1{margin:0;font-size:22px;letter-spacing:-.01em}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  header{max-width:640px;margin:0 auto;padding:20px 18px 4px}
+  header h1{margin:0;font-size:22px}
   header p{margin:2px 0 0;color:var(--muted);font-size:14px}
-  main{max-width:720px;margin:0 auto;padding:8px 14px 110px}
-  nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);
-    display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
-  nav button{flex:1;max-width:144px;background:none;border:0;color:var(--muted);padding:10px 4px 12px;
-    font:inherit;font-size:12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
-  nav button span{font-size:20px;line-height:1}
-  nav button.on{color:var(--accent);font-weight:600}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin:10px 0}
-  h2{font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:22px 4px 6px}
-  .row{display:flex;align-items:center;gap:10px}
-  .grow{flex:1;min-width:0}
-  .muted{color:var(--muted);font-size:13px}
-  .tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:99px;background:var(--accent-soft);color:var(--accent);font-weight:600}
-  button.btn,.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;
-    padding:9px 14px;font:inherit;font-size:14px;cursor:pointer}
-  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
-  @media (prefers-color-scheme: dark){ .btn.primary{color:#0b1a10} }
-  .btn.small{padding:5px 10px;font-size:13px}
-  .btn.danger{color:var(--bad)}
-  .check{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:none;cursor:pointer;
-    font-size:20px;flex:none;color:#fff;display:grid;place-items:center}
-  .check.done{background:var(--accent);border-color:var(--accent)}
-  .bar{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:6px}
-  .bar i{display:block;height:100%;background:var(--accent)}
-  .bar.over i{background:var(--bad)}
-  input,select,textarea{font:inherit;font-size:15px;padding:9px 10px;border-radius:10px;border:1px solid var(--line);
-    background:var(--bg);color:var(--ink);width:100%}
-  label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+  main{max-width:640px;margin:0 auto;padding:6px 14px 100px}
+  nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+  nav button{flex:1;max-width:180px;background:none;border:0;color:var(--muted);padding:12px 4px;font:inherit;font-size:14px;cursor:pointer}
+  nav button.on{color:var(--accent);font-weight:700}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin:12px 0}
+  h2{font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:24px 4px 4px}
+  h3{margin:0;font-size:18px}
+  .muted{color:var(--muted);font-size:14px}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:10px 14px;font:inherit;font-size:15px;cursor:pointer}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--card)}
+  .btn.ok{background:var(--ok);border-color:var(--ok);color:var(--card)}
+  .btn.small{padding:6px 10px;font-size:13px}
+  .btn.link{border:0;background:none;color:var(--muted);text-decoration:underline;padding:6px 4px;font-size:13px}
+  .done{background:var(--ok-soft);border-color:transparent}
+  .note{background:var(--accent-soft);border-radius:10px;padding:10px 12px;font-size:14px;margin-top:10px}
+  input,select,textarea{font:inherit;font-size:15px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+  textarea{min-height:80px;resize:vertical}
+  label{display:block;font-size:14px;margin:14px 0 6px;font-weight:600}
+  label small{display:block;font-weight:400;color:var(--muted)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chips label{margin:0;font-weight:400}
+  .chips input{display:none}
+  .chips span{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-size:14px;cursor:pointer}
+  .chips input:checked+span{background:var(--accent);border-color:var(--accent);color:var(--card)}
+  .stat{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .days{display:flex;gap:6px;flex-wrap:wrap}
-  .days label{margin:0;display:flex}
-  .days input{display:none}
-  .days span{border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:13px;cursor:pointer;color:var(--ink)}
-  .days input:checked+span{background:var(--accent);border-color:var(--accent);color:#fff}
-  .count{display:flex;align-items:center;gap:6px}
-  .count button{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px;cursor:pointer}
-  .count b{min-width:54px;text-align:center}
-  .timer{font-size:64px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:-.02em;margin:6px 0}
-  .stat{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}
-  .heat{display:grid;grid-template-rows:repeat(7,12px);grid-auto-flow:column;grid-auto-columns:12px;gap:3px;overflow-x:auto;padding:4px 0}
-  .heat i{border-radius:3px;background:var(--line)}
-  .templates{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-  .templates button{font-size:13px}
-  .empty{text-align:center;color:var(--muted);padding:26px 10px}
-  .banner{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:var(--accent);color:#fff;
-    padding:12px 16px;border-radius:12px;box-shadow:0 8px 30px #0003;z-index:20;max-width:92vw;font-weight:600}
-  dialog{border:0;border-radius:18px;padding:0;width:min(560px,94vw);background:var(--card);color:var(--ink)}
-  dialog::backdrop{background:#0006}
-  dialog form{padding:18px}
-  .quote{font-style:italic;color:var(--muted);font-size:14px;margin:4px 4px 0}
+  .bar{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:4px}
+  .bar i{display:block;height:100%;background:var(--accent)}
+  .empty{text-align:center;color:var(--muted);padding:24px 10px}
+  .toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:var(--accent);color:var(--card);padding:12px 16px;border-radius:12px;z-index:20;max-width:92vw;box-shadow:0 8px 30px #0003}
+  dialog{border:0;border-radius:18px;padding:0;width:min(560px,95vw);max-height:90vh;background:var(--card);color:var(--ink)}
+  dialog::backdrop{background:#0007}
+  dialog form{padding:20px}
+  .entry{border-top:1px solid var(--line);padding:10px 0}
+  .entry:first-child{border-top:0}
   details summary{cursor:pointer;color:var(--muted);font-size:14px}
 </style>
 </head>
 <body>
-<header>
-  <h1 id="title">Avui</h1>
-  <p id="subtitle"></p>
-</header>
+<header><h1 id="title"></h1><p id="subtitle"></p></header>
 <main id="view"></main>
 <nav id="nav">
-  <button data-tab="today" class="on"><span>☀️</span>Avui</button>
-  <button data-tab="challenges"><span>🎯</span>Reptes</button>
-  <button data-tab="focus"><span>⏱️</span>Focus</button>
-  <button data-tab="money"><span>💶</span>Diners</button>
-  <button data-tab="stats"><span>📈</span>Progrés</button>
+  <button data-tab="today" class="on">Avui</button>
+  <button data-tab="patterns">Patrons</button>
+  <button data-tab="about">Com funciona</button>
 </nav>
-
-<dialog id="dlg"><form method="dialog" id="dlgForm"></form></dialog>
+<dialog id="dlg"><form method="dialog" id="f"></form></dialog>
 
 <script>
-/* ============ Dades ============ */
-const AREAS = {
-  entrenament:   {nom:'Entrenament',    ico:'🏋️'},
-  postura:       {nom:'Postura',        ico:'🧍'},
-  habits:        {nom:'Hàbits',         ico:'🌱'},
-  estudi:        {nom:'Estudi',         ico:'📚'},
-  procrastinacio:{nom:'Procrastinació', ico:'⏳'},
-  dieta:         {nom:'Dieta',          ico:'🥗'},
-  economia:      {nom:'Economia',       ico:'💶'},
+/* ---------- Conceptes ---------- */
+// Mecanismes de defensa i resistències habituals davant una tasca, en llenguatge planer
+const DEFENSES = {
+  racionalitzacio: ['Racionalització', 'Em vaig donar bones raons per no fer-ho ("avui no toca", "demà ho faré millor").'],
+  desplacament:    ['Desplaçament', 'Vaig fer una altra cosa, potser útil, però més fàcil o menys exposada.'],
+  evitacio:        ['Fugida', 'Mòbil, xarxes, menjar, dormir, sèries… Calmar el malestar en lloc d\'afrontar-lo.'],
+  negacio:         ['Negació', '"No és tan important", "no passa res si avui no".'],
+  perfeccionisme:  ['Superjò exigent', 'Si no ho podia fer perfecte o sencer, no ho feia.'],
+  rebellia:        ['Rebel·lia', 'Ho vaig sentir com una imposició, i no fer-ho era una manera de dir "no".'],
+  nosesap:         ['No ho sé', 'No ho veig clar. També és una resposta vàlida: seguim observant.'],
 };
-
-// Plantilles: reptes concrets i mesurables per començar ràpid
-const TEMPLATES = {
-  entrenament:[
-    {title:'Entrenar 30 min', kind:'count', target:30, unit:'min', days:30, weekdays:[1,3,5]},
-    {title:'10.000 passes', kind:'count', target:10000, unit:'passes', days:30, weekdays:[0,1,2,3,4,5,6]},
-    {title:'Flexions', kind:'count', target:50, unit:'reps', days:30, weekdays:[0,1,2,3,4,5,6]},
-  ],
-  postura:[
-    {title:'Estiraments de pit i esquena (5 min)', kind:'check', days:30, weekdays:[0,1,2,3,4,5,6]},
-    {title:'Planxa', kind:'count', target:60, unit:'seg', days:30, weekdays:[1,2,3,4,5]},
-    {title:'Revisar postura cada hora (activa el recordatori a Focus)', kind:'count', target:6, unit:'cops', days:21, weekdays:[1,2,3,4,5]},
-  ],
-  habits:[
-    {title:'Dormir abans de les 23:30', kind:'check', days:30, weekdays:[0,1,2,3,4,5,6]},
-    {title:'Sense mòbil la primera hora', kind:'check', days:21, weekdays:[0,1,2,3,4,5,6]},
-    {title:'Beure aigua', kind:'count', target:8, unit:'gots', days:30, weekdays:[0,1,2,3,4,5,6]},
-  ],
-  estudi:[
-    {title:'Estudiar', kind:'count', target:60, unit:'min', days:30, weekdays:[1,2,3,4,5]},
-    {title:'Llegir 10 pàgines', kind:'count', target:10, unit:'pàg', days:30, weekdays:[0,1,2,3,4,5,6]},
-    {title:'Repàs amb targetes (flashcards)', kind:'check', days:30, weekdays:[0,1,2,3,4,5,6]},
-  ],
-  procrastinacio:[
-    {title:'Pomodoros de feina profunda', kind:'count', target:4, unit:'pomodoros', days:30, weekdays:[1,2,3,4,5]},
-    {title:'Fer primer la tasca més difícil', kind:'check', days:21, weekdays:[1,2,3,4,5]},
-    {title:'Planificar demà abans de dormir (3 tasques)', kind:'check', days:30, weekdays:[0,1,2,3,4,5,6]},
-  ],
-  dieta:[
-    {title:'5 racions de fruita i verdura', kind:'count', target:5, unit:'racions', days:30, weekdays:[0,1,2,3,4,5,6]},
-    {title:'Sense ultraprocessats ni sucre afegit', kind:'check', days:21, weekdays:[0,1,2,3,4,5,6]},
-    {title:'Cuinar a casa', kind:'check', days:30, weekdays:[1,2,3,4,5]},
-  ],
-  economia:[
-    {title:'Apuntar totes les despeses del dia', kind:'check', days:30, weekdays:[0,1,2,3,4,5,6]},
-    {title:'Dia sense despeses no essencials', kind:'check', days:30, weekdays:[0,1,2,3,4,5,6]},
-    {title:'Estalviar', kind:'count', target:5, unit:'€', days:30, weekdays:[0,1,2,3,4,5,6]},
-  ],
+const FEELINGS = ['Angoixa','Avorriment','Por de fracassar','Por de ser jutjat','Ràbia','Cansament','Buit','Culpa','Tristesa','Res especial'];
+const ORIGIN = {
+  desig: 'Ho desitjo jo',
+  deure: 'És un "hauria de"',
+  ambdos: 'Una mica de les dues',
 };
-
-const QUOTES = [
-  'No cal motivació per començar: cal començar per tenir motivació.',
-  'Fes-ho tan petit que sigui ridícul no fer-ho.',
-  'No trenquis la cadena dues vegades seguides.',
-  'El progrés imperfecte guanya la perfecció ajornada.',
-  'Dos minuts. Només comença dos minuts.',
-  'Tu no puges al nivell dels teus objectius: caus al nivell dels teus sistemes.',
+const QUESTIONS = [
+  'Què evites sentir quan evites aquesta tasca?',
+  'Si la fessis avui, què podria sortir malament?',
+  'A qui et recorda la veu que et diu que "hauries de"?',
+  'Què guanyes quan no la fas?',
+  'Quina part de tu vol fer-la? I quina no?',
+  'Has viscut abans aquest mateix moment de deixar-ho estar?',
+  'Què passaria si la fessis malament, però la fessis?',
 ];
 
-const KEY = 'reptes.v1';
-const blank = () => ({challenges:[], log:{}, focus:[], money:{budget:0, saveGoal:0, entries:[]}, settings:{work:25, brk:5, postureMin:45, postureOn:false}});
-let S;
-try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { S = blank(); }
-S.money = Object.assign(blank().money, S.money);
-S.settings = Object.assign(blank().settings, S.settings);
+/* ---------- Estat ---------- */
+const KEY = 'tornar.v1';
+const blank = () => ({tasks:[], log:{}, notes:[]});
+let S; try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { S = blank(); }
 const save = () => localStorage.setItem(KEY, JSON.stringify(S));
 
-/* ============ Utilitats ============ */
 const $ = (s, el=document) => el.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid = () => Math.random().toString(36).slice(2, 10);
@@ -169,485 +112,249 @@ const iso = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`
 const parse = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
 const addDays = (s, n) => { const d = parse(s); d.setDate(d.getDate()+n); return iso(d); };
 const today = () => iso(new Date());
-const diffDays = (a, b) => Math.round((parse(b) - parse(a)) / 864e5);
-const DOW = ['Dg','Dl','Dt','Dc','Dj','Dv','Ds'];
+const DAYS = ['diumenge','dilluns','dimarts','dimecres','dijous','divendres','dissabte'];
 const MONTHS = ['gener','febrer','març','abril','maig','juny','juliol','agost','setembre','octubre','novembre','desembre'];
-const fmtDate = s => { const d = parse(s); return `${['diumenge','dilluns','dimarts','dimecres','dijous','divendres','dissabte'][d.getDay()]}, ${d.getDate()} de ${MONTHS[d.getMonth()]}`; };
-const eur = n => (Math.round(n*100)/100).toLocaleString('ca-ES', {style:'currency', currency:'EUR'});
+const fmtDate = s => { const d = parse(s); return `${DAYS[d.getDay()]}, ${d.getDate()} de ${MONTHS[d.getMonth()]}`; };
+const H24 = 24*3600e3;
 
-const val = (c, day) => (S.log[day] || {})[c.id] || 0;
-const isDone = (c, day) => c.kind === 'check' ? val(c, day) >= 1 : val(c, day) >= c.target;
-const endDate = c => addDays(c.start, c.days - 1);
-const scheduled = (c, day) => day >= c.start && day <= endDate(c) && c.weekdays.includes(parse(day).getDay());
-const active = c => !c.archived && today() <= endDate(c);
+const active = () => S.tasks.filter(t => t.status === 'active');
+const entry = (t, d) => (S.log[d] || {})[t.id];
+function setEntry(t, d, v){ S.log[d] = S.log[d] || {}; if (v === undefined) delete S.log[d][t.id]; else S.log[d][t.id] = v; save(); }
 
-function streak(c){
-  let d = today(), n = 0, guard = 0;
-  if (scheduled(c, d) && !isDone(c, d)) d = addDays(d, -1); // avui encara hi ets a temps
-  while (d >= c.start && guard++ < 1000){
-    if (scheduled(c, d)){ if (isDone(c, d)) n++; else break; }
-    d = addDays(d, -1);
-  }
-  return n;
-}
-function progress(c){
-  const last = today() < endDate(c) ? today() : endDate(c);
-  let sched = 0, done = 0, total = 0;
-  for (let d = c.start; d <= endDate(c); d = addDays(d, 1)){
-    if (!c.weekdays.includes(parse(d).getDay())) continue;
+// Mètriques que no castiguen: comptem retorns, no ratxes
+function metrics(t){
+  let done = 0, total = 0, returns = 0, prevMiss = false;
+  for (let d = t.created; d <= today(); d = addDays(d, 1)){
+    const e = entry(t, d);
+    if (d === today() && !e) break; // avui encara és obert
     total++;
-    if (d <= last){ sched++; if (isDone(c, d)) done++; }
+    if (e === 'done'){ done++; if (prevMiss) returns++; prevMiss = false; }
+    else prevMiss = true;
   }
-  return {sched, done, total, pct: total ? done/total : 0};
+  return {done, total, returns};
 }
-function setVal(c, day, v){
-  S.log[day] = S.log[day] || {};
-  if (v <= 0) delete S.log[day][c.id]; else S.log[day][c.id] = v;
-  save();
-}
-function toast(msg, ms=3500){
-  document.querySelectorAll('.banner').forEach(x => x.remove());
-  const b = document.createElement('div'); b.className = 'banner'; b.textContent = msg;
+
+function toast(msg, ms=4000){
+  document.querySelectorAll('.toast').forEach(x => x.remove());
+  const b = document.createElement('div'); b.className = 'toast'; b.textContent = msg;
   document.body.appendChild(b); setTimeout(() => b.remove(), ms);
 }
 
-/* ============ Navegació ============ */
+/* ---------- Navegació ---------- */
 let tab = 'today';
-$('#nav').addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b) return;
-  tab = b.dataset.tab;
-  document.querySelectorAll('#nav button').forEach(x => x.classList.toggle('on', x === b));
-  render();
-});
-function render(){
-  const v = $('#view');
-  ({today:renderToday, challenges:renderChallenges, focus:renderFocus, money:renderMoney, stats:renderStats})[tab](v);
-  window.scrollTo(0, 0);
-}
+$('#nav').onclick = e => { const b = e.target.closest('button'); if (!b) return; tab = b.dataset.tab;
+  document.querySelectorAll('#nav button').forEach(x => x.classList.toggle('on', x === b)); render(); };
+function render(){ ({today:renderToday, patterns:renderPatterns, about:renderAbout})[tab]($('#view')); }
 
-/* ============ AVUI ============ */
+/* ---------- AVUI ---------- */
 function renderToday(v){
   const d = today();
   $('#title').textContent = 'Avui';
   $('#subtitle').textContent = fmtDate(d);
-  const list = S.challenges.filter(c => active(c) && scheduled(c, d));
-  const done = list.filter(c => isDone(c, d)).length;
-  const q = QUOTES[parse(d).getDate() % QUOTES.length];
+  const list = active();
   let h = '';
   if (!list.length){
-    h += `<div class="card empty">${S.challenges.length ? 'Avui no tens cap repte programat. Descansa o afegeix-ne un.' : 'Encara no tens cap repte.<br>Comença amb un de petit.'}<br><br>
-      <button class="btn primary" data-act="goto-challenges">+ Afegir un repte</button></div>`;
-  } else {
-    h += `<div class="card"><div class="row"><div class="grow"><b>${done} de ${list.length}</b> fets avui</div>
-      <span class="muted">${Math.round(done/list.length*100)}%</span></div>
-      <div class="bar"><i style="width:${done/list.length*100}%"></i></div>
-      <p class="quote">«${q}»</p></div>`;
-    for (const areaKey of Object.keys(AREAS)){
-      const items = list.filter(c => c.area === areaKey);
-      if (!items.length) continue;
-      h += `<h2>${AREAS[areaKey].ico} ${AREAS[areaKey].nom}</h2>`;
-      for (const c of items) h += todayItem(c, d);
-    }
+    h += `<div class="card empty">Tria <b>una</b> cosa que vulguis sostenir cada dia.<br>Millor poc i real que molt i ideal.<br><br>
+      <button class="btn primary" data-act="new">Afegir un compromís</button></div>`;
   }
-  // Pendents d'ahir
-  const y = addDays(d, -1);
-  const missed = S.challenges.filter(c => !c.archived && scheduled(c, y) && !isDone(c, y));
-  if (missed.length){
-    h += `<details class="card"><summary>Ahir et van quedar ${missed.length} pendents (encara els pots marcar)</summary>`;
-    for (const c of missed) h += todayItem(c, y);
+  // Dies anteriors sense registrar: no es perden, es miren
+  const pending = [];
+  for (const t of list) for (let i = 1; i <= 3; i++){ const p = addDays(d, -i); if (p >= t.created && !entry(t, p)) pending.push([t, p]); }
+  if (pending.length){
+    h += `<div class="card"><b>Dies sense registrar</b><p class="muted" style="margin:4px 0 8px">No passa res. Mirar-los també és tornar.</p>`;
+    for (const [t, p] of pending) h += `<div class="row" style="margin:6px 0"><span style="flex:1">${esc(t.title)} · <span class="muted">${fmtDate(p)}</span></span>
+      <button class="btn small" data-act="done" data-id="${t.id}" data-day="${p}">Fet</button>
+      <button class="btn small" data-act="miss" data-id="${t.id}" data-day="${p}">No</button></div>`;
+    h += `</div>`;
+  }
+  for (const t of list) h += taskCard(t, d);
+  if (list.length && list.length < 3) h += `<button class="btn link" data-act="new">+ Afegir un altre compromís</button>`;
+  if (list.length >= 3) h += `<p class="muted" style="margin:8px 4px">Màxim 3 compromisos alhora. Quan en tens més, cap no és realment teu.</p>`;
+  const gone = S.tasks.filter(t => t.status !== 'active');
+  if (gone.length){
+    h += `<details class="card"><summary>Compromisos tancats (${gone.length})</summary>`;
+    for (const t of gone) h += `<div class="entry"><b>${esc(t.title)}</b><div class="muted">${t.status === 'abandoned' ? 'Deixat conscientment' : 'Acomplert'}${t.closeReason ? ': ' + esc(t.closeReason) : ''}</div></div>`;
     h += `</details>`;
   }
   v.innerHTML = h;
 }
-function todayItem(c, d){
-  const s = streak(c), p = progress(c), dn = isDone(c, d);
-  const dayN = Math.min(diffDays(c.start, d) + 1, c.days);
-  const meta = `<div class="muted">Dia ${dayN}/${c.days}${s ? ` · 🔥 ${s} seguits` : ''}</div>`;
-  if (c.kind === 'check'){
-    return `<div class="card row"><button class="check ${dn?'done':''}" data-act="toggle" data-id="${c.id}" data-day="${d}" aria-label="Marcar">${dn?'✓':''}</button>
-      <div class="grow"><div>${esc(c.title)}</div>${meta}</div></div>`;
+function taskCard(t, d){
+  const e = entry(t, d), m = metrics(t);
+  const req = t.abandonRequest;
+  let h = `<div class="card ${e === 'done' ? 'done' : ''}">
+    <h3>${esc(t.title)}</h3>
+    <div class="muted">${ORIGIN[t.origin]}${t.why ? ' · ' + esc(t.why) : ''}</div>
+    <div class="muted" style="margin-top:4px">${m.done} de ${m.total} dies${m.returns ? ` · <b>Has tornat ${m.returns} ${m.returns === 1 ? 'cop' : 'cops'}</b> després de fallar` : ''}</div>`;
+  if (e === 'done'){
+    h += `<p style="margin:10px 0 0">✓ Fet avui. <button class="btn link" data-act="undo" data-id="${t.id}" data-day="${d}">desfer</button></p>`;
+  } else if (e === 'miss'){
+    h += `<p style="margin:10px 0 0" class="muted">Avui no. Ho has mirat de cara, i això ja és part del treball.
+      <button class="btn link" data-act="undo" data-id="${t.id}" data-day="${d}">desfer</button></p>`;
+  } else {
+    h += `<div class="note">Si et costa, n'hi ha prou amb: <b>${esc(t.minStep)}</b></div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn ok" data-act="done" data-id="${t.id}" data-day="${d}">Fet</button>
+        <button class="btn" data-act="miss" data-id="${t.id}" data-day="${d}">Avui no ho faré</button>
+      </div>`;
   }
-  const cur = val(c, d), step = stepFor(c);
-  return `<div class="card"><div class="row"><div class="grow"><div>${esc(c.title)}</div>${meta}</div>
-    <div class="count"><button data-act="dec" data-id="${c.id}" data-day="${d}" data-step="${step}">−</button>
-    <b data-act="setnum" data-id="${c.id}" data-day="${d}" style="cursor:pointer">${cur}<span class="muted">/${c.target}</span></b>
-    <button data-act="inc" data-id="${c.id}" data-day="${d}" data-step="${step}">+</button></div></div>
-    <div class="bar"><i style="width:${Math.min(cur/c.target,1)*100}%"></i></div>
-    <div class="muted" style="margin-top:4px">${esc(c.unit)}${dn ? ' · ✓ objectiu assolit' : ''}</div></div>`;
-}
-function stepFor(c){
-  if (c.target >= 5000) return 1000;
-  if (c.target >= 100) return 10;
-  if (c.unit === 'min' || c.unit === 'seg') return 5;
-  return 1;
+  if (req){
+    const left = req.ts + H24 - Date.now();
+    h += `<div class="note"><b>Vols deixar-ho.</b> Motiu: «${esc(req.reason)}»<br>`;
+    h += left > 0
+      ? `Podràs decidir-ho d'aquí a ${Math.ceil(left/3600e3)} h. Les decisions preses en calent solen ser fugides; en fred, són decisions.
+         <div class="row" style="margin-top:8px"><button class="btn small" data-act="keep" data-id="${t.id}">Ja no ho vull deixar</button></div>`
+      : `Ja han passat 24 h. Ho segueixes volent deixar?
+         <div class="row" style="margin-top:8px"><button class="btn small" data-act="abandon" data-id="${t.id}">Sí, ho deixo conscientment</button>
+         <button class="btn small primary" data-act="keep" data-id="${t.id}">Continuo</button></div>`;
+    h += `</div>`;
+  } else {
+    h += `<div class="row" style="margin-top:6px"><button class="btn link" data-act="edit" data-id="${t.id}">editar</button>
+      <button class="btn link" data-act="want-quit" data-id="${t.id}">vull deixar-ho</button></div>`;
+  }
+  return h + `</div>`;
 }
 
-/* ============ REPTES ============ */
-function renderChallenges(v){
-  $('#title').textContent = 'Reptes';
-  $('#subtitle').textContent = 'Objectius petits, concrets i amb data de final';
-  const act = S.challenges.filter(active), old = S.challenges.filter(c => !active(c));
-  let h = `<div class="card"><button class="btn primary" data-act="new">+ Nou repte</button>
-    <p class="muted" style="margin:10px 0 4px">O tria una plantilla:</p>
-    <select id="tplArea">${Object.entries(AREAS).map(([k,a]) => `<option value="${k}">${a.ico} ${a.nom}</option>`).join('')}</select>
-    <div class="templates" id="tpls"></div></div>`;
-  h += `<h2>Actius (${act.length})</h2>`;
-  if (!act.length) h += `<div class="card empty">Cap repte actiu.</div>`;
-  for (const c of act) h += challengeCard(c);
-  if (old.length){
-    h += `<h2>Acabats o arxivats (${old.length})</h2>`;
-    for (const c of old) h += challengeCard(c);
-  }
-  v.innerHTML = h;
-  const drawTpl = () => {
-    const a = $('#tplArea').value;
-    $('#tpls').innerHTML = TEMPLATES[a].map((t,i) => `<button class="btn small" data-act="tpl" data-area="${a}" data-i="${i}">${esc(t.title)}</button>`).join('');
-  };
-  $('#tplArea').onchange = drawTpl; drawTpl();
+/* ---------- Formularis ---------- */
+function openDialog(html, onOk, onReady){
+  const f = $('#f'), dlg = $('#dlg');
+  f.innerHTML = html + `<div class="row" style="justify-content:flex-end;margin-top:18px">
+    <button class="btn" value="cancel" formnovalidate>Tornar</button><button class="btn primary" value="ok">Desar</button></div>`;
+  dlg.onclose = () => { if (dlg.returnValue === 'ok') onOk(new FormData(f)); };
+  dlg.returnValue = ''; dlg.showModal(); onReady && onReady(f);
 }
-function challengeCard(c){
-  const p = progress(c), s = streak(c);
-  const finished = today() > endDate(c);
-  const goal = c.kind === 'check' ? 'Fet / no fet' : `${c.target} ${esc(c.unit)} al dia`;
-  const result = finished ? (p.pct >= .8 ? ' · 🏆 Superat' : ' · Finalitzat') : '';
-  return `<div class="card"><div class="row"><div class="grow">
-      <span class="tag">${AREAS[c.area].ico} ${AREAS[c.area].nom}</span>
-      <div style="margin-top:6px"><b>${esc(c.title)}</b></div>
-      <div class="muted">${goal} · ${c.weekdays.length === 7 ? 'cada dia' : c.weekdays.map(d => DOW[d]).join(' ')} · ${c.days} dies${result}${c.archived ? ' · arxivat' : ''}</div>
-      <div class="muted">${p.done}/${p.total} dies complerts${s ? ` · 🔥 ${s}` : ''}${c.why ? ` · Per què: ${esc(c.why)}` : ''}</div>
-    </div></div>
-    <div class="bar"><i style="width:${p.pct*100}%"></i></div>
-    <div class="row" style="margin-top:10px;gap:6px">
-      <button class="btn small" data-act="edit" data-id="${c.id}">Editar</button>
-      <button class="btn small" data-act="archive" data-id="${c.id}">${c.archived ? 'Reactivar' : 'Arxivar'}</button>
-      ${finished ? `<button class="btn small" data-act="restart" data-id="${c.id}">Repetir</button>` : ''}
-      <button class="btn small danger" data-act="del" data-id="${c.id}">Esborrar</button>
-    </div></div>`;
-}
-function openChallengeForm(c){
-  const isNew = !c.id;
-  c = Object.assign({title:'', area:'habits', kind:'check', target:1, unit:'', days:30, weekdays:[0,1,2,3,4,5,6], start:today(), why:''}, c);
-  const f = $('#dlgForm');
-  f.innerHTML = `<h3 style="margin:0 0 6px">${isNew ? 'Nou repte' : 'Editar repte'}</h3>
-    <label>Què faràs?</label><input name="title" required value="${esc(c.title)}" placeholder="Ex.: Estudiar anglès">
-    <div class="grid2">
-      <div><label>Àrea</label><select name="area">${Object.entries(AREAS).map(([k,a]) => `<option value="${k}" ${k===c.area?'selected':''}>${a.ico} ${a.nom}</option>`).join('')}</select></div>
-      <div><label>Tipus</label><select name="kind"><option value="check" ${c.kind==='check'?'selected':''}>Fet / no fet</option><option value="count" ${c.kind==='count'?'selected':''}>Quantitat diària</option></select></div>
-    </div>
-    <div class="grid2" id="countFields">
-      <div><label>Objectiu diari</label><input name="target" type="number" min="1" step="any" value="${c.target}"></div>
-      <div><label>Unitat</label><input name="unit" value="${esc(c.unit)}" placeholder="min, reps, pàg…"></div>
-    </div>
-    <div class="grid2">
-      <div><label>Durada (dies)</label><input name="days" type="number" min="1" max="365" value="${c.days}"></div>
-      <div><label>Comença</label><input name="start" type="date" value="${c.start}"></div>
-    </div>
-    <label>Quins dies?</label>
-    <div class="days">${[1,2,3,4,5,6,0].map(d => `<label><input type="checkbox" name="wd" value="${d}" ${c.weekdays.includes(d)?'checked':''}><span>${DOW[d]}</span></label>`).join('')}</div>
-    <label>Per què és important per a tu? (opcional)</label><input name="why" value="${esc(c.why)}" placeholder="Ex.: Vull deixar de tenir mal d'esquena">
-    <div class="row" style="justify-content:flex-end;margin-top:16px;gap:8px">
-      <button class="btn" value="cancel" formnovalidate>Cancel·lar</button>
-      <button class="btn primary" value="ok">Desar</button></div>`;
-  const kindSel = f.elements.kind, cf = $('#countFields', f);
-  const sync = () => cf.style.display = kindSel.value === 'count' ? '' : 'none';
-  kindSel.onchange = sync; sync();
-  const dlg = $('#dlg');
-  dlg.onclose = () => {
-    if (dlg.returnValue !== 'ok') return;
-    const fd = new FormData(f);
-    const wd = fd.getAll('wd').map(Number);
-    const data = {
-      title: fd.get('title').trim(), area: fd.get('area'), kind: fd.get('kind'),
-      target: Math.max(1, Number(fd.get('target')) || 1), unit: fd.get('unit').trim(),
-      days: Math.min(365, Math.max(1, parseInt(fd.get('days')) || 30)), start: fd.get('start') || today(),
-      weekdays: wd.length ? wd : [0,1,2,3,4,5,6], why: fd.get('why').trim(),
-    };
-    if (!data.title) return;
-    if (isNew) S.challenges.push(Object.assign({id: uid(), created: today(), archived:false}, data));
-    else Object.assign(S.challenges.find(x => x.id === c.id), data);
+function taskForm(t){
+  const isNew = !t;
+  t = t || {title:'', why:'', origin:'desig', minStep:''};
+  openDialog(`<h3>${isNew ? 'Nou compromís' : 'Editar compromís'}</h3>
+    <label>Què faràs cada dia?</label><input name="title" required value="${esc(t.title)}" placeholder="Ex.: Estudiar una hora">
+    <label>D'on ve aquest objectiu?<small>Un objectiu que és només un "hauria de" sol acabar abandonat: no és el teu desig, és el d'una altra veu.</small></label>
+    <div class="chips">${Object.entries(ORIGIN).map(([k, n]) => `<label><input type="radio" name="origin" value="${k}" ${t.origin === k ? 'checked' : ''}><span>${n}</span></label>`).join('')}</div>
+    <label>Per a què ho vols?<small>No per què "hauries", sinó què hi guanyes tu.</small></label><input name="why" value="${esc(t.why)}">
+    <label>Pas mínim<small>La versió tan petita que no la pots evitar. És el que faràs els dies difícils.</small></label>
+    <input name="minStep" required value="${esc(t.minStep)}" placeholder="Ex.: Obrir el llibre i llegir una pàgina">`,
+  fd => {
+    const data = {title: fd.get('title').trim(), why: fd.get('why').trim(), origin: fd.get('origin') || 'desig', minStep: fd.get('minStep').trim()};
+    if (!data.title || !data.minStep) return;
+    if (isNew) S.tasks.push(Object.assign({id: uid(), created: today(), status:'active'}, data));
+    else Object.assign(t, data);
     save(); render();
-    if (isNew) toast('Repte creat. Comença avui, encara que sigui poc!');
-  };
-  dlg.returnValue = ''; dlg.showModal();
+    if (isNew && data.origin === 'deure') toast('Apuntat. Si és només un "hauria de", observa si de veritat és teu.', 6000);
+  });
+}
+function missForm(t, d){
+  const q = QUESTIONS[Math.floor(Math.random() * QUESTIONS.length)];
+  openDialog(`<h3>Què ha passat amb «${esc(t.title)}»?</h3>
+    <p class="muted">No és un judici. És mirar la resistència de prop per reconèixer-la la propera vegada.</p>
+    <label>Què has fet en lloc d'això?</label><input name="instead" placeholder="Ex.: Mirar el mòbil una hora">
+    <label>Què has sentit just abans de deixar-ho estar?</label>
+    <div class="chips">${FEELINGS.map(x => `<label><input type="checkbox" name="feel" value="${x}"><span>${x}</span></label>`).join('')}</div>
+    <label>Quin mecanisme hi reconeixes?</label>
+    <div class="chips">${Object.entries(DEFENSES).map(([k, [n, desc]]) => `<label title="${esc(desc)}"><input type="radio" name="defense" value="${k}"><span>${n}</span></label>`).join('')}</div>
+    <p class="muted" id="defDesc" style="margin:6px 0 0"></p>
+    <label>${esc(q)}<small>Escriu el primer que et vingui, sense filtrar (associació lliure).</small></label>
+    <textarea name="assoc"></textarea>
+    <label>Demà, el pas mínim serà:</label><input name="next" value="${esc(t.minStep)}">`,
+  fd => {
+    setEntry(t, d, 'miss');
+    S.notes.push({id: uid(), date: d, taskId: t.id, instead: fd.get('instead').trim(), feel: fd.getAll('feel'),
+      defense: fd.get('defense') || 'nosesap', question: q, assoc: fd.get('assoc').trim(), next: fd.get('next').trim()});
+    if (fd.get('next').trim()) t.minStep = fd.get('next').trim();
+    save(); render();
+    const same = S.notes.filter(n => n.taskId === t.id && n.defense === (fd.get('defense') || 'nosesap')).length;
+    if (same >= 3 && fd.get('defense') && fd.get('defense') !== 'nosesap')
+      toast(`És la ${same}a vegada que hi apareix «${DEFENSES[fd.get('defense')][0]}». Això és un patró, no un accident.`, 7000);
+  }, f => f.querySelectorAll('[name=defense]').forEach(r => r.onchange = () => $('#defDesc', f).textContent = DEFENSES[r.value][1]));
+}
+function quitForm(t){
+  openDialog(`<h3>Vols deixar «${esc(t.title)}»</h3>
+    <p class="muted">Deixar una cosa pot ser una bona decisió. Però sovint el desig d'abandonar arriba just quan la resistència és més forta, que és quan estàs a prop de canviar alguna cosa.</p>
+    <label>Per què ho vols deixar?</label><textarea name="reason" required></textarea>
+    <p class="muted">Ho podràs confirmar d'aquí a 24 hores. Mentrestant, el compromís continua.</p>`,
+  fd => { const r = fd.get('reason').trim(); if (!r) return; t.abandonRequest = {ts: Date.now(), reason: r}; save(); render(); });
 }
 
-/* ============ FOCUS (Pomodoro + recordatori de postura) ============ */
-const T = {phase:'idle', end:0, remaining:0, linked:'', tick:null};
-function renderFocus(v){
-  $('#title').textContent = 'Focus';
-  $('#subtitle').textContent = 'Pomodoro contra la procrastinació';
-  const linkable = S.challenges.filter(c => active(c) && (c.kind === 'check' || ['min','pomodoros'].includes(c.unit)));
-  const todayMin = S.focus.filter(f => f.date === today()).reduce((a,f) => a + f.minutes, 0);
-  const weekMin = S.focus.filter(f => diffDays(f.date, today()) < 7).reduce((a,f) => a + f.minutes, 0);
-  v.innerHTML = `<div class="card" style="text-align:center">
-      <div class="muted" id="phase"></div>
-      <div class="timer" id="clock"></div>
-      <div class="row" style="justify-content:center;gap:8px" id="tctl"></div>
-      <label style="text-align:left">Compta per al repte</label>
-      <select id="linked"><option value="">— Cap —</option>${linkable.map(c => `<option value="${c.id}" ${c.id===T.linked?'selected':''}>${AREAS[c.area].ico} ${esc(c.title)}</option>`).join('')}</select>
-      <div class="grid2" style="text-align:left">
-        <div><label>Feina (min)</label><input id="wmin" type="number" min="1" max="120" value="${S.settings.work}"></div>
-        <div><label>Descans (min)</label><input id="bmin" type="number" min="1" max="60" value="${S.settings.brk}"></div>
-      </div></div>
-    <div class="grid2">
-      <div class="card"><div class="muted">Avui</div><div class="stat">${todayMin} min</div></div>
-      <div class="card"><div class="muted">Últims 7 dies</div><div class="stat">${Math.round(weekMin/60*10)/10} h</div></div>
-    </div>
-    <div class="card"><b>Si no tens ganes de començar</b>
-      <ol class="muted" style="margin:6px 0 0;padding-left:20px">
-        <li>Escriu la tasca exacta (no "estudiar", sinó "fer els exercicis 3 i 4 del tema 5").</li>
-        <li>Deixa el mòbil en una altra habitació.</li>
-        <li>Prem Començar i comprometent-te només a 2 minuts.</li>
-      </ol></div>
-    <h2>🧍 Recordatori de postura</h2>
-    <div class="card"><div class="row"><div class="grow">Avisa'm cada
-      <input id="pmin" type="number" min="5" max="180" value="${S.settings.postureMin}" style="width:70px;display:inline-block"> min</div>
-      <button class="btn ${S.settings.postureOn?'primary':''}" id="ptog">${S.settings.postureOn ? 'Activat' : 'Activar'}</button></div>
-      <p class="muted" style="margin:8px 0 0">Funciona mentre l'app està oberta. Quan sona: espatlles enrere, barbeta endins, peus a terra, pantalla a l'altura dels ulls.</p></div>`;
-  $('#linked').onchange = e => T.linked = e.target.value;
-  $('#wmin').onchange = e => { S.settings.work = Math.max(1, +e.target.value || 25); save(); if (T.phase==='idle') drawClock(); };
-  $('#bmin').onchange = e => { S.settings.brk = Math.max(1, +e.target.value || 5); save(); };
-  $('#pmin').onchange = e => { S.settings.postureMin = Math.max(5, +e.target.value || 45); save(); schedulePosture(); };
-  $('#ptog').onclick = async () => {
-    S.settings.postureOn = !S.settings.postureOn; save();
-    if (S.settings.postureOn && 'Notification' in window && Notification.permission === 'default') await Notification.requestPermission();
-    schedulePosture(); render();
-  };
-  drawClock();
-}
-function drawClock(){
-  const clock = $('#clock'); if (!clock) return;
-  let ms = T.phase === 'idle' ? S.settings.work*60e3 : T.phase.startsWith('paused') ? T.remaining : Math.max(0, T.end - Date.now());
-  const m = Math.floor(ms/60e3), s = Math.floor(ms/1e3) % 60;
-  clock.textContent = `${pad(m)}:${pad(s)}`;
-  $('#phase').textContent = {idle:'Preparat', work:'Concentra\'t', brk:'Descans', 'paused-work':'En pausa', 'paused-brk':'Descans en pausa'}[T.phase];
-  const ctl = $('#tctl');
-  const want = T.phase === 'idle' ? 'idle' : T.phase.startsWith('paused') ? 'paused' : 'run';
-  if (ctl.dataset.state !== want){
-    ctl.dataset.state = want;
-    ctl.innerHTML = want === 'idle' ? `<button class="btn primary" data-act="t-start">Començar</button>`
-      : want === 'paused' ? `<button class="btn primary" data-act="t-resume">Continuar</button><button class="btn" data-act="t-stop">Aturar</button>`
-      : `<button class="btn" data-act="t-pause">Pausa</button><button class="btn" data-act="t-stop">Aturar</button>${T.phase==='brk'?'<button class="btn" data-act="t-skip">Saltar descans</button>':''}`;
+/* ---------- PATRONS ---------- */
+function renderPatterns(v){
+  $('#title').textContent = 'Patrons';
+  $('#subtitle').textContent = 'El que es repeteix, és el que hi ha per entendre';
+  const N = S.notes;
+  if (!N.length){ v.innerHTML = `<div class="card empty">Quan un dia diguis «Avui no ho faré» i escriguis què ha passat, aquí veuràs què es repeteix.</div>`; return; }
+  const count = arr => { const c = {}; arr.forEach(x => c[x] = (c[x] || 0) + 1); return Object.entries(c).sort((a, b) => b[1] - a[1]); };
+  const defs = count(N.map(n => n.defense)), feels = count(N.flatMap(n => n.feel)), wd = count(N.map(n => DAYS[parse(n.date).getDay()]));
+  const bars = (rows, label) => rows.map(([k, n]) => `<div style="margin:8px 0"><div class="row"><span style="flex:1">${esc(label(k))}</span><b>${n}</b></div><div class="bar"><i style="width:${n/rows[0][1]*100}%"></i></div></div>`).join('');
+  const top = defs[0], topF = feels[0];
+  let h = `<div class="card"><b>El que es veu fins ara</b><p style="margin:6px 0 0">
+    La teva resistència més freqüent és <b>${DEFENSES[top[0]][0].toLowerCase()}</b> (${top[1]} de ${N.length} vegades)${topF ? `, i acostuma a aparèixer amb <b>${topF[0].toLowerCase()}</b>` : ''}.
+    ${wd[0][1] > 1 ? `El dia que més et costa és el <b>${wd[0][0]}</b>.` : ''}</p>
+    <p class="muted" style="margin:8px 0 0">${DEFENSES[top[0]][1]} La propera vegada que la notis, anomena-la: «Això és ${DEFENSES[top[0]][0].toLowerCase()}». Quan la reconeixes, perd força.</p></div>`;
+  h += `<h2>Mecanismes</h2><div class="card">${bars(defs, k => DEFENSES[k][0])}</div>`;
+  if (feels.length) h += `<h2>Què sents abans de deixar-ho</h2><div class="card">${bars(feels, k => k)}</div>`;
+  h += `<h2>Diari</h2><div class="card"><p class="muted" style="margin-top:0">Rellegir el que vas escriure és el que en psicoanàlisi es diu elaborar: tornar-hi fins que deixa de repetir-se.</p>`;
+  for (const n of N.slice().reverse().slice(0, 30)){
+    const t = S.tasks.find(x => x.id === n.taskId);
+    h += `<div class="entry"><div class="muted">${fmtDate(n.date)} · ${esc(t ? t.title : '')} · ${DEFENSES[n.defense][0]}</div>
+      ${n.instead ? `<div>En lloc d'això: ${esc(n.instead)}</div>` : ''}
+      ${n.feel.length ? `<div class="muted">${n.feel.map(esc).join(', ')}</div>` : ''}
+      ${n.assoc ? `<div style="margin-top:4px"><i class="muted">${esc(n.question)}</i><br>${esc(n.assoc)}</div>` : ''}</div>`;
   }
-  document.title = T.phase === 'work' || T.phase === 'brk' ? `${pad(m)}:${pad(s)} · Reptes` : 'Reptes';
-}
-function startPhase(phase, minutes){
-  T.phase = phase; T.end = Date.now() + minutes*60e3;
-  clearInterval(T.tick); T.tick = setInterval(timerTick, 500); drawClock();
-}
-function timerTick(){
-  if ((T.phase === 'work' || T.phase === 'brk') && Date.now() >= T.end){
-    if (T.phase === 'work'){
-      S.focus.push({date: today(), minutes: S.settings.work, challengeId: T.linked});
-      const c = S.challenges.find(x => x.id === T.linked);
-      if (c){
-        const add = c.kind === 'check' ? 1 : c.unit === 'pomodoros' ? 1 : S.settings.work;
-        setVal(c, today(), c.kind === 'check' ? 1 : val(c, today()) + add);
-      }
-      save(); notify('Pomodoro complet! 🎉', 'Fes un descans de ' + S.settings.brk + ' min. Aixeca\'t i estira\'t.');
-      startPhase('brk', S.settings.brk);
-      if (tab === 'focus') render();
-    } else {
-      notify('Descans acabat', 'Tornem-hi. Un pomodoro més?');
-      T.phase = 'idle'; clearInterval(T.tick);
-    }
-  }
-  drawClock();
-}
-function notify(title, body){
-  toast(`${title} ${body}`, 6000);
-  try { navigator.vibrate && navigator.vibrate([200,100,200]); } catch {}
-  try {
-    const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    const o = ctx.createOscillator(), g = ctx.createGain();
-    o.frequency.value = 880; o.connect(g); g.connect(ctx.destination);
-    g.gain.setValueAtTime(.2, ctx.currentTime); g.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + .8);
-    o.start(); o.stop(ctx.currentTime + .8);
-  } catch {}
-  if ('Notification' in window && Notification.permission === 'granted' && document.hidden){
-    try { new Notification(title, {body, icon:'icon.svg'}); } catch {}
-  }
-}
-let postureTimer = null;
-function schedulePosture(){
-  clearInterval(postureTimer);
-  if (S.settings.postureOn) postureTimer = setInterval(() =>
-    notify('🧍 Postura', 'Espatlles enrere, barbeta endins, respira. Aixeca\'t 1 minut.'), S.settings.postureMin*60e3);
+  v.innerHTML = h + `</div>`;
 }
 
-/* ============ DINERS ============ */
-let moneyMonth = today().slice(0, 7);
-const CATS = ['Menjar','Casa','Transport','Oci','Roba','Salut','Subscripcions','Formació','Altres'];
-function renderMoney(v){
-  $('#title').textContent = 'Diners';
-  const [y, m] = moneyMonth.split('-').map(Number);
-  $('#subtitle').textContent = `${MONTHS[m-1][0].toUpperCase()+MONTHS[m-1].slice(1)} de ${y}`;
-  const es = S.money.entries.filter(e => e.date.startsWith(moneyMonth));
-  const spent = es.filter(e => e.type === 'out').reduce((a,e) => a + e.amount, 0);
-  const income = es.filter(e => e.type === 'in').reduce((a,e) => a + e.amount, 0);
-  const B = S.money.budget, G = S.money.saveGoal;
-  const saved = income - spent;
-  const byCat = {}; es.filter(e => e.type === 'out').forEach(e => byCat[e.cat] = (byCat[e.cat]||0) + e.amount);
-  const cats = Object.entries(byCat).sort((a,b) => b[1]-a[1]);
-  const isCur = moneyMonth === today().slice(0,7);
-  const daysLeft = isCur ? new Date(y, m, 0).getDate() - new Date().getDate() + 1 : 0;
-  let h = `<div class="row" style="justify-content:space-between;margin:4px">
-      <button class="btn small" data-act="m-prev">‹</button><span class="muted">Canvia de mes</span><button class="btn small" data-act="m-next">›</button></div>
-    <div class="grid2">
-      <div class="card"><div class="muted">Despeses</div><div class="stat">${eur(spent)}</div>
-        ${B ? `<div class="bar ${spent>B?'over':''}"><i style="width:${Math.min(spent/B,1)*100}%"></i></div><div class="muted">de ${eur(B)} de pressupost</div>` : '<div class="muted">Sense pressupost</div>'}</div>
-      <div class="card"><div class="muted">Estalvi (ingressos − despeses)</div><div class="stat" style="color:${saved<0?'var(--bad)':'inherit'}">${eur(saved)}</div>
-        ${G ? `<div class="bar"><i style="width:${Math.max(0,Math.min(saved/G,1))*100}%"></i></div><div class="muted">objectiu ${eur(G)}</div>` : ''}</div>
-    </div>
-    ${B && isCur ? `<div class="card muted">Et queden <b style="color:var(--ink)">${eur(Math.max(0,B-spent))}</b> per a ${daysLeft} dies: uns <b style="color:var(--ink)">${eur(Math.max(0,B-spent)/Math.max(1,daysLeft))}</b> al dia.</div>` : ''}
-    <div class="card"><b>Afegir moviment</b>
-      <div class="grid2"><div><label>Import (€)</label><input id="mAmt" type="number" step="0.01" min="0" inputmode="decimal"></div>
-      <div><label>Tipus</label><select id="mType"><option value="out">Despesa</option><option value="in">Ingrés</option></select></div></div>
-      <div class="grid2"><div><label>Categoria</label><select id="mCat">${CATS.map(c => `<option>${c}</option>`).join('')}</select></div>
-      <div><label>Data</label><input id="mDate" type="date" value="${isCur ? today() : moneyMonth+'-01'}"></div></div>
-      <label>Nota</label><input id="mNote" placeholder="Opcional">
-      <div style="margin-top:10px"><button class="btn primary" data-act="m-add">Afegir</button></div></div>`;
-  if (cats.length){
-    h += `<h2>Per categoria</h2><div class="card">`;
-    for (const [c, a] of cats) h += `<div style="margin:6px 0"><div class="row"><span class="grow">${esc(c)}</span><b>${eur(a)}</b></div><div class="bar"><i style="width:${a/cats[0][1]*100}%"></i></div></div>`;
-    h += `</div>`;
-  }
-  h += `<h2>Moviments</h2>`;
-  if (!es.length) h += `<div class="card empty">Cap moviment aquest mes.</div>`;
-  else {
-    h += `<div class="card">`;
-    for (const e of es.slice().sort((a,b) => b.date.localeCompare(a.date))){
-      h += `<div class="row" style="padding:6px 0;border-bottom:1px solid var(--line)"><div class="grow">${esc(e.cat)}${e.note ? ` · <span class="muted">${esc(e.note)}</span>` : ''}<div class="muted">${parse(e.date).getDate()}/${pad(parse(e.date).getMonth()+1)}</div></div>
-        <b style="color:${e.type==='in'?'var(--accent)':'inherit'}">${e.type==='in'?'+':'−'}${eur(e.amount)}</b>
-        <button class="btn small danger" data-act="m-del" data-id="${e.id}" aria-label="Esborrar">✕</button></div>`;
-    }
-    h += `</div>`;
-  }
-  h += `<h2>Configuració</h2><div class="card grid2">
-    <div><label>Pressupost mensual de despeses (€)</label><input id="mBudget" type="number" min="0" value="${B||''}"></div>
-    <div><label>Objectiu d'estalvi mensual (€)</label><input id="mGoal" type="number" min="0" value="${G||''}"></div></div>`;
-  v.innerHTML = h;
-  $('#mBudget').onchange = e => { S.money.budget = Math.max(0, +e.target.value || 0); save(); render(); };
-  $('#mGoal').onchange = e => { S.money.saveGoal = Math.max(0, +e.target.value || 0); save(); render(); };
-}
-
-/* ============ PROGRÉS ============ */
-function renderStats(v){
-  $('#title').textContent = 'Progrés';
-  $('#subtitle').textContent = 'El que es mesura, millora';
-  const t = today();
-  const rate = (area, n) => {
-    let s = 0, d = 0;
-    for (let i = 0; i < n; i++){
-      const day = addDays(t, -i);
-      for (const c of S.challenges) if ((!area || c.area === area) && scheduled(c, day) && (i > 0 || isDone(c, day))){ s++; if (isDone(c, day)) d++; }
-    }
-    return s ? d/s : null;
-  };
-  const r7 = rate(null, 7), r30 = rate(null, 30);
-  const best = S.challenges.reduce((a, c) => Math.max(a, streak(c)), 0);
-  let h = `<div class="grid2">
-    <div class="card"><div class="muted">Compliment 7 dies</div><div class="stat">${r7 === null ? '—' : Math.round(r7*100)+'%'}</div></div>
-    <div class="card"><div class="muted">Compliment 30 dies</div><div class="stat">${r30 === null ? '—' : Math.round(r30*100)+'%'}</div></div>
-    <div class="card"><div class="muted">Millor ratxa activa</div><div class="stat">🔥 ${best}</div></div>
-    <div class="card"><div class="muted">Reptes superats</div><div class="stat">🏆 ${S.challenges.filter(c => t > endDate(c) && progress(c).pct >= .8).length}</div></div></div>`;
-  // Mapa de calor 16 setmanes
-  const startD = parse(addDays(t, -7*16 + 1)); startD.setDate(startD.getDate() - startD.getDay());
-  let cells = '';
-  for (let d = iso(startD); d <= t; d = addDays(d, 1)){
-    let s = 0, dn = 0;
-    for (const c of S.challenges) if (scheduled(c, d)){ s++; if (isDone(c, d)) dn++; }
-    const r = s ? dn/s : 0;
-    const bg = !s ? 'var(--line)' : `color-mix(in srgb, var(--accent) ${15 + r*85}%, var(--line))`;
-    cells += `<i title="${d}: ${dn}/${s}" style="background:${s && !dn ? 'var(--line)' : bg}"></i>`;
-  }
-  h += `<h2>Últimes 16 setmanes</h2><div class="card"><div class="heat">${cells}</div><div class="muted">Cada quadre és un dia. Més intens = més reptes complerts.</div></div>`;
-  h += `<h2>Per àrea (30 dies)</h2><div class="card">`;
-  let any = false;
-  for (const [k, a] of Object.entries(AREAS)){
-    const r = rate(k, 30); if (r === null) continue; any = true;
-    h += `<div style="margin:8px 0"><div class="row"><span class="grow">${a.ico} ${a.nom}</span><b>${Math.round(r*100)}%</b></div><div class="bar"><i style="width:${r*100}%"></i></div></div>`;
-  }
-  if (!any) h += `<div class="muted">Encara no hi ha dades. Marca reptes a la pestanya Avui.</div>`;
-  h += `</div>`;
-  h += `<h2>Còpia de seguretat</h2><div class="card">
-    <p class="muted" style="margin-top:0">Les dades només es guarden en aquest dispositiu i navegador. Exporta-les de tant en tant.</p>
-    <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" data-act="export">Exportar</button>
-    <label class="btn" style="margin:0;color:var(--ink)">Importar<input type="file" id="imp" accept="application/json" hidden></label>
-    <button class="btn danger" data-act="reset">Esborrar-ho tot</button></div></div>`;
-  v.innerHTML = h;
+/* ---------- COM FUNCIONA ---------- */
+function renderAbout(v){
+  $('#title').textContent = 'Com funciona';
+  $('#subtitle').textContent = 'Disciplina sense càstig';
+  v.innerHTML = `<div class="card">
+    <p style="margin-top:0"><b>La idea.</b> Quan deixes una tasca, normalment no és per falta de voluntat. Hi ha una part de tu que no la vol fer, i té els seus motius. La psicoanàlisi en diu <b>resistència</b>. Lluitar-hi a força de culpa sol empitjorar-ho. Entendre-la funciona millor.</p>
+    <p><b>Per això l'app:</b></p>
+    <ul style="padding-left:20px;margin:0">
+      <li><b>Et pregunta d'on ve cada objectiu.</b> Un "hauria de" imposat per una altra veu, com els pares, la feina o la societat, es converteix en una cosa contra la qual rebel·lar-se.</li>
+      <li><b>No compta ratxes, sinó retorns.</b> Una ratxa trencada alimenta el superjò ("ja ho he espatllat") i porta a abandonar. El que compta és tornar.</li>
+      <li><b>Cada "avui no" és material de treball.</b> Què vas fer en lloc d'això, què vas sentir i quina defensa hi reconeixes. Amb el temps apareix el patró que es repeteix.</li>
+      <li><b>Pas mínim.</b> Els dies difícils, la versió petita compta. És el principi de realitat davant l'ideal impossible.</li>
+      <li><b>24 hores per abandonar.</b> Pots deixar qualsevol cosa, però no en calent.</li>
+      <li><b>Màxim 3 compromisos.</b> No pots desitjar-ho tot alhora.</li>
+    </ul></div>
+    <div class="card muted">Aquesta app pren idees de la psicoanàlisi, però no és teràpia ni la substitueix. Si el bloqueig és persistent o et fa patir, parlar-ne amb un professional és el que de veritat ho mou.</div>
+    <h2>Dades</h2><div class="card"><p class="muted" style="margin-top:0">Tot es guarda només en aquest navegador. Fes-ne una còpia de tant en tant.</p>
+    <div class="row"><button class="btn" data-act="export">Exportar</button>
+    <label class="btn" style="margin:0;font-weight:400">Importar<input type="file" id="imp" accept="application/json" hidden></label>
+    <button class="btn" data-act="reset">Esborrar-ho tot</button></div></div>`;
   $('#imp').onchange = async e => {
-    const f = e.target.files[0]; if (!f) return;
-    try {
-      const d = JSON.parse(await f.text());
-      if (!Array.isArray(d.challenges)) throw 0;
-      if (!confirm('Això substituirà les dades actuals. Continuar?')) return;
-      S = Object.assign(blank(), d); S.money = Object.assign(blank().money, S.money); S.settings = Object.assign(blank().settings, S.settings);
-      save(); toast('Dades importades'); render();
+    const file = e.target.files[0]; if (!file) return;
+    try { const d = JSON.parse(await file.text()); if (!Array.isArray(d.tasks)) throw 0;
+      if (confirm('Això substituirà les dades actuals. Continuar?')){ S = Object.assign(blank(), d); save(); toast('Dades importades'); render(); }
     } catch { alert('Fitxer no vàlid'); }
   };
 }
 
-/* ============ Accions ============ */
+/* ---------- Accions ---------- */
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
-  const a = b.dataset.act, c = S.challenges.find(x => x.id === b.dataset.id), day = b.dataset.day;
-  switch (a){
-    case 'goto-challenges': $('#nav [data-tab=challenges]').click(); break;
-    case 'toggle': {
-      const was = isDone(c, day); setVal(c, day, was ? 0 : 1);
-      if (!was){ const s = streak(c); if (s && s % 7 === 0) toast(`🔥 ${s} dies seguits amb «${c.title}»!`); }
-      render(); break;
-    }
-    case 'inc': case 'dec': {
-      const before = isDone(c, day);
-      setVal(c, day, Math.max(0, val(c, day) + (a === 'inc' ? 1 : -1) * Number(b.dataset.step)));
-      if (!before && isDone(c, day)) toast('✓ Objectiu del dia assolit!');
-      render(); break;
-    }
-    case 'setnum': {
-      const n = prompt(`Quantitat per a «${c.title}» (${c.unit}):`, val(c, day));
-      if (n !== null && !isNaN(parseFloat(n))){ setVal(c, day, Math.max(0, parseFloat(n))); render(); }
+  const t = S.tasks.find(x => x.id === b.dataset.id), d = b.dataset.day;
+  switch (b.dataset.act){
+    case 'new': if (active().length >= 3) toast('Ja tens 3 compromisos. Tanca\'n un abans d\'afegir-ne un altre.'); else taskForm(); break;
+    case 'edit': taskForm(t); break;
+    case 'done': {
+      const m0 = metrics(t), prevMissed = entry(t, addDays(d, -1)) === 'miss';
+      setEntry(t, d, 'done'); render();
+      toast(prevMissed ? 'Has tornat. Això és la disciplina de veritat, no no fallar mai.' : 'Fet.');
       break;
     }
-    case 'new': openChallengeForm({}); break;
-    case 'tpl': {
-      const t = TEMPLATES[b.dataset.area][+b.dataset.i];
-      openChallengeForm(Object.assign({area: b.dataset.area, unit:'', target:1}, t)); break;
-    }
-    case 'edit': openChallengeForm(c); break;
-    case 'archive': c.archived = !c.archived; save(); render(); break;
-    case 'restart': S.challenges.push(Object.assign({}, c, {id: uid(), start: today(), archived:false, created: today()})); c.archived = true; save(); toast('Nova ronda començada!'); render(); break;
-    case 'del': if (confirm(`Esborrar «${c.title}» i tot el seu historial?`)){ S.challenges = S.challenges.filter(x => x !== c); for (const d in S.log) delete S.log[d][c.id]; save(); render(); } break;
-    case 't-start': T.linked = $('#linked').value; startPhase('work', S.settings.work); break;
-    case 't-pause': T.remaining = Math.max(0, T.end - Date.now()); T.phase = 'paused-' + T.phase; clearInterval(T.tick); drawClock(); break;
-    case 't-resume': startPhase(T.phase.replace('paused-',''), T.remaining/60e3); break;
-    case 't-stop': T.phase = 'idle'; clearInterval(T.tick); drawClock(); break;
-    case 't-skip': T.phase = 'idle'; clearInterval(T.tick); drawClock(); break;
-    case 'm-prev': case 'm-next': {
-      const [y, m] = moneyMonth.split('-').map(Number); const d = new Date(y, m-1 + (a === 'm-next' ? 1 : -1), 1);
-      moneyMonth = `${d.getFullYear()}-${pad(d.getMonth()+1)}`; render(); break;
-    }
-    case 'm-add': {
-      const amt = parseFloat($('#mAmt').value.replace(',', '.'));
-      if (!(amt > 0)) { alert('Posa un import vàlid'); break; }
-      S.money.entries.push({id: uid(), amount: amt, type: $('#mType').value, cat: $('#mCat').value, date: $('#mDate').value || today(), note: $('#mNote').value.trim()});
-      save(); render(); toast('Moviment afegit'); break;
-    }
-    case 'm-del': S.money.entries = S.money.entries.filter(x => x.id !== b.dataset.id); save(); render(); break;
-    case 'export': {
-      const blob = new Blob([JSON.stringify(S, null, 1)], {type:'application/json'});
-      const u = document.createElement('a'); u.href = URL.createObjectURL(blob); u.download = `reptes-${today()}.json`; u.click(); break;
-    }
-    case 'reset': if (confirm('Segur? S\'esborraran tots els reptes, registres i diners.')){ S = blank(); save(); render(); } break;
+    case 'miss': missForm(t, d); break;
+    case 'undo': setEntry(t, d, undefined); render(); break;
+    case 'want-quit': quitForm(t); break;
+    case 'keep': delete t.abandonRequest; save(); render(); toast('Continues. Pren nota de què t\'ha fet canviar d\'idea.'); break;
+    case 'abandon': t.status = 'abandoned'; t.closeReason = t.abandonRequest.reason; delete t.abandonRequest; save(); render(); toast('Deixat conscientment. Això també és una decisió, no una fugida.'); break;
+    case 'export': { const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 1)], {type:'application/json'}));
+      a.download = `tornar-${today()}.json`; a.click(); break; }
+    case 'reset': if (confirm('Segur que vols esborrar-ho tot?')){ S = blank(); save(); render(); } break;
   }
 });
 
-// Si l'app queda oberta després de mitjanit, refresca la vista
 let lastDay = today();
-setInterval(() => { if (today() !== lastDay){ lastDay = today(); if (tab !== 'focus') render(); } }, 60e3);
-
-schedulePosture();
+setInterval(() => { if (today() !== lastDay && !$('#dlg').open){ lastDay = today(); render(); } }, 60e3);
 render();
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
