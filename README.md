@@ -1,12 +1,12 @@
-# Reptes personals
+# Tornar
 
-App web (PWA) en català per assolir reptes en set àrees: entrenament, postura, hàbits, estudi, procrastinació, dieta i economia.
+App web senzilla (PWA, en català) per treballar la disciplina i no abandonar les tasques, amb un enfocament inspirat en la psicoanàlisi.
 
-- **Avui**: els reptes del dia, per marcar o per sumar quantitat; ratxes 🔥 i pendents d'ahir.
-- **Reptes**: crear reptes amb durada, dies de la setmana i motiu; plantilles per a cada àrea.
-- **Focus**: temporitzador Pomodoro que suma minuts al repte enllaçat; recordatori de postura.
-- **Diners**: despeses i ingressos, pressupost mensual, objectiu d'estalvi i despesa per categoria.
-- **Progrés**: % de compliment, mapa de calor de 16 setmanes, per àrea, i còpia de seguretat.
+- Màxim 3 compromisos diaris. Per a cadascun: d'on ve (desig propi o "hauria de"), per a què el vols i un **pas mínim** per als dies difícils.
+- Cada dia: **Fet** o **Avui no ho faré**. El "no" obre una breu reflexió: què has fet en lloc d'això, què has sentit, quin mecanisme de defensa hi reconeixes (racionalització, fugida, desplaçament…) i una pregunta per escriure en associació lliure.
+- No compta ratxes sinó **retorns**: les vegades que tornes després de fallar.
+- **Patrons**: quina resistència i quin sentiment es repeteixen, i quin dia de la setmana et costa més; diari per rellegir.
+- Abandonar un compromís requereix esperar **24 hores**.
 
-Les dades es guarden només al navegador (localStorage). No cal compilar res: obre `index.html`,
-o serveix la carpeta (`python3 -m http.server`) per poder-la instal·lar com a app i usar-la sense connexió.
+No és teràpia. Les dades es guarden només al navegador (localStorage); es poden exportar i importar.
+Obre `index.html`, o serveix la carpeta (`python3 -m http.server`) per instal·lar-la com a app.
