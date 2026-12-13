@@ -373,6 +373,7 @@ details.card .txt p{margin-bottom:6px}
       <button class="tab-btn" data-tab="suplement">Suplements</button>
       <button class="tab-btn" data-tab="evolucio">Evolució</button>
       <button class="tab-btn" data-tab="diari">Diari</button>
+      <button class="tab-btn" data-tab="arxiu">📁 Arxiu</button>
       <button class="tab-btn" data-tab="config">⚙ Config</button>
     </nav>
   </header>
@@ -384,6 +385,7 @@ details.card .txt p{margin-bottom:6px}
     <div id="tab-suplement" class="tab-pane"></div>
     <div id="tab-evolucio" class="tab-pane"></div>
     <div id="tab-diari" class="tab-pane"></div>
+    <div id="tab-arxiu" class="tab-pane"></div>
     <div id="tab-config" class="tab-pane"></div>
   </main>
 </div>
@@ -739,7 +741,7 @@ function onboardHtml(){ return `<div class="card"><h3>👋 Benvingut/da a PEN</h
   Aquí reuneixes el teu pla d'entrenament, els suplements, el menú del teu nutricionista i el seguiment. Tot es guarda <b>només en aquest dispositiu</b>.<br><br>
   Per començar: importa el fitxer del teu pla (si te l'han preparat) o crea un objectiu i l'app et generarà un pla de partida.</div>
   <div class="row" style="margin-top:12px"><button class="btn pri" data-gonew>＋ Crea un objectiu</button><button class="btn" data-goimp>Importa el meu pla</button></div></div>`; }
-document.addEventListener('click',e=>{ if(e.target.closest('[data-gonew]')) openWizard(); else if(e.target.closest('[data-goimp]')){ switchTab('config'); const d=$('#cf-imp'); if(d){ d.open=true; d.scrollIntoView({behavior:'smooth'}); } } });
+document.addEventListener('click',e=>{ if(e.target.closest('[data-gonew]')) openWizard(); else if(e.target.closest('[data-goimp]')){ switchTab('arxiu'); const d=$('#ax-imp'); if(d){ d.open=true; d.scrollIntoView({behavior:'smooth'}); } } });
 function openWizard(){ WIZ={step:'form'}; VIEW=null; switchTab('pla'); renderPla(); }
 function renderAvui(){
   const pane=$('#tab-avui'), tk=todayKey(), t=today(), c=ACT();
@@ -1618,15 +1620,10 @@ function renderConfig(){
   const pane=$('#tab-config'), S=STORE.set;
   const th=(()=>{ try{ return localStorage.getItem('pla.theme')||'auto'; }catch(e){ return 'auto'; } })();
   const syncTxt=SYNC==='sync'?(SYNC_ERR?`⚠ Error de sincronització (${esc(SYNC_ERR)}). Les dades queden en aquest dispositiu.`:'☁ Sincronitzat: les dades es guarden al teu compte i les veus a tots els dispositius. Només tu (propietari) les pots llegir.')
-    :SYNC==='connecting'?'Connectant…':STANDALONE?'🔒 Totes les dades es guarden només en aquest mòbil: no s\'envien a cap servidor ni se sincronitzen. Fes còpies de tant en tant («Descarrega una còpia»): si esborres l\'app o les dades del navegador, es perden.':'Sense base de dades: les dades només es guarden en aquest dispositiu. Obre l\'app a claude.ai per sincronitzar.';
+    :SYNC==='connecting'?'Connectant…':STANDALONE?'🔒 Totes les dades es guarden només en aquest mòbil: no s\'envien a cap servidor ni se sincronitzen. Fes còpies de tant en tant (pestanya 📁 Arxiu → «Exporta-ho tot»): si esborres l\'app o les dades del navegador, es perden.':'Sense base de dades: les dades només es guarden en aquest dispositiu. Obre l\'app a claude.ai per sincronitzar.';
   pane.innerHTML=`<div class="sec-title">Dades</div>
     <div class="card"><div class="sub" style="font-size:14px;color:var(--fg2)">${syncTxt}</div>
-      <div class="row" style="margin-top:10px">${DL?'<button class="btn sm" id="cf-bk">Descarrega una còpia (JSON)</button>':''}<button class="btn sm" id="cf-bkc">Copia la còpia</button></div><div class="msg" id="cf-bm"></div>
-      <details style="margin-top:10px" id="cf-imp"><summary class="linkbtn" style="list-style:none">Importa un pla o una còpia</summary>
-        <div class="sub" style="margin:6px 0">Carrega el fitxer del teu pla (pla d'entrenament, suplements, menú…) o una còpia feta amb «Descarrega una còpia»; també pots enganxar-ne el text. S'afegeix a les dades d'aquest dispositiu i, si coincideixen, les substitueix. No s'envia enlloc.</div>
-        <div class="row"><input type="file" id="cf-if" accept=".json,application/json" style="flex:1 1 200px"></div>
-        <textarea id="cf-it" rows="3" placeholder="…o enganxa aquí el text de la còpia" style="margin-top:8px"></textarea>
-        <div class="row" style="margin-top:8px"><button class="btn pri" id="cf-ig">Importa</button></div><div class="msg" id="cf-im"></div></details></div>
+      <div class="row" style="margin-top:10px"><button class="btn sm" data-goarx>📁 Exporta o importa les dades (Arxiu)</button></div></div>
     ${stravaCard()}
     <div class="sec-title">Aparença</div>
     <div class="card"><div class="seg">${[['auto','◐ Auto'],['light','☀ Clar'],['dark','☾ Fosc']].map(([v,l])=>`<button data-th="${v}" class="${th===v?'on-acc':''}">${l}</button>`).join('')}</div></div>
@@ -1651,14 +1648,7 @@ function renderConfig(){
   ['cf-st','cf-sd','cf-al'].forEach(id=>$('#'+id,pane).onchange=()=>{ const t=hm($('#cf-st',pane).value); if(t) S.sesTime=t; const d=parseInt($('#cf-sd',pane).value); if(d>0) S.sesDur=d; const a=parseInt($('#cf-al',pane).value); if(a>=0) S.alarm=a; saveCfg(); });
   const ic=$('#cf-ics',pane); if(ic) ic.onclick=()=>saveFile('pen-pla.ics',buildICS(),$('#cf-is',pane));
   $('#cf-icsc',pane).onclick=e=>copyText(buildICS(),e.target);
-  const backup=()=>JSON.stringify({exportat:new Date().toISOString(),dades:STORE,privat:PRIV},null,1);
-  const bk=$('#cf-bk',pane); if(bk) bk.onclick=()=>saveFile(`pen-copia-${todayKey()}.json`,backup(),$('#cf-bm',pane));
-  $('#cf-bkc',pane).onclick=e=>copyText(backup(),e.target);
   bindStrava(pane);
-  $('#cf-ig',pane).onclick=async()=>{ const m=$('#cf-im',pane), f=$('#cf-if',pane).files[0]; let txt=$('#cf-it',pane).value.trim();
-    try{ if(f) txt=await f.text(); if(!txt) throw new Error('Tria un fitxer o enganxa el text.');
-      const n=importBackup(JSON.parse(txt)); m.className='msg'; m.textContent=`Importat: ${n} elements${PRIV?' + menú i mesures':''}.`; }
-    catch(e){ m.className='msg err'; m.textContent=e instanceof SyntaxError?'El text no és una còpia vàlida.':e.message; } };
 }
 
 /* ═════════════ PESTANYES ═════════════ */
@@ -1689,9 +1679,67 @@ function importBackup(o){
   const p=isPack?o.privat||(o.menu?{menu:o.menu,antro:o.antro}:null):o.privat;
   if(p&&p.menu){ PRIV={menu:p.menu,antro:p.antro||{dates:[],m:{},rows:[],note:''},menu_orig:p.menu_orig||clone(p.menu)}; PRIV_STATE='ok'; savePrivLocal();
     if(DB){ ['menu','antro','menu_orig'].forEach(k=>{ if(PRIV[k]) persist('priv/'+k,()=>PRIV[k]); }); } }
-  VIEW=null; saveLocal(); updateHeader(); Object.keys(TABS).forEach(t=>{ if(t!=='config') refresh(t); }); return n;
+  VIEW=null; saveLocal(); updateHeader(); Object.keys(TABS).forEach(t=>{ if(t!=='config'&&t!=='arxiu') refresh(t); }); return n;
 }
-const TABS={avui:renderAvui,setmana:()=>renderSetmana(curWS),pla:renderPla,nutricio:renderNutricio,suplement:renderSuplement,evolucio:renderEvolucio,diari:renderDiari,config:renderConfig};
+/* ═════════════ ARXIU: exportar / importar totes les dades ═════════════ */
+const AX_LAST='pen.lastexport';
+const blobToB64=b=>new Promise((ok,ko)=>{ const r=new FileReader(); r.onload=()=>ok(String(r.result).split(',')[1]||''); r.onerror=()=>ko(r.error); r.readAsDataURL(b); });
+function b64ToBlob(b64,type){ const bin=atob(b64), u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); return new Blob([u],{type:type||'application/pdf'}); }
+async function fullExport(withFiles){
+  const o={pen:'copia',v:2,exportat:new Date().toISOString(),dades:STORE,privat:PRIV};
+  if(withFiles&&ASSETS&&ASSETS.local){ const fx={};
+    for(const [id,m] of Object.entries(STORE.pdfs||{})){ try{ const b=await idbDo('readonly',st=>st.get(id)); if(b) fx[id]={name:m.name,type:b.type||'application/pdf',b64:await blobToB64(b)}; }catch(e){} }
+    if(Object.keys(fx).length) o.fitxers=fx; }
+  return JSON.stringify(o,null,1);
+}
+function planPack(){ const cycles={}; allCycles().forEach(c=>{ cycles[c.id]=clone(STORE.cycles[c.id]); });
+  return JSON.stringify({pen:'pack',v:1,title:'El meu pla',cycles,activeCycle:STORE.activeCycle,supps:STORE.supps},null,1); }
+async function restoreFiles(o){ // PDFs d'una còpia completa → IndexedDB d'aquest dispositiu
+  const fx=o&&o.fitxers; if(!fx||typeof fx!=='object'||!ASSETS||!ASSETS.local) return 0; const meta=(o.dades&&o.dades.pdfs)||{}; let n=0;
+  for(const [id,f] of Object.entries(fx)){ if(!f||!f.b64) continue;
+    try{ await idbDo('readwrite',st=>st.put(b64ToBlob(f.b64,f.type),id)); STORE.pdfs[id]=Object.assign({name:f.name,title:'',at:new Date().toISOString()},meta[id]||{}); persist('pdfs/'+id,()=>STORE.pdfs[id]||null); n++; }catch(e){} }
+  return n; }
+function axSummary(){
+  const c=allCycles(), logs=Object.keys(STORE.logs||{}).length, days=Object.values(STORE.days||{}).filter(d=>d&&Object.keys(d).length).length;
+  const labs=(STORE.health&&STORE.health.labs||[]).length, pdfs=Object.keys(STORE.pdfs||{}).length, sv=Object.keys(STORE.strava||{}).length;
+  const supps=(STORE.supps&&STORE.supps.list||[]).length, menu=!!(PRIV&&PRIV.menu), an=PRIV&&PRIV.antro&&(PRIV.antro.dates||[]).length;
+  const row=(l,v)=>`<div class="kv"><span>${l}</span><b>${v}</b></div>`;
+  return row('🎯 Objectius / plans',c.length?c.map(x=>esc(x.name||x.main.name)).join(', '):'—')+row('🏃 Sessions registrades',logs)+row('📓 Dies amb diari (aigua, àpats, passes)',days)
+    +row('⚖️ Pesades',(STORE.weights||[]).length)+row('🩸 Analítiques',labs)+row('💊 Suplements',supps)+row('🥗 Menú del nutricionista',menu?'Sí':'No')
+    +row('📏 Mesures (antropometria)',an?an+' dates':'—')+row('📄 PDFs',pdfs)+row('🟠 Activitats de Strava',sv); }
+function renderArxiu(){
+  const pane=$('#tab-arxiu'); let last=''; try{ last=localStorage.getItem(AX_LAST)||''; }catch(e){}
+  const old=last?Math.round((Date.now()-Date.parse(last))/864e5):null;
+  pane.innerHTML=`<div class="sec-title">Què hi ha en aquest dispositiu</div>
+    <div class="card">${axSummary()}<div class="sub" style="margin-top:8px">🔒 Tot es guarda només en aquest mòbil. Res no s'envia enlloc.</div></div>
+    <div class="sec-title">Exporta</div>
+    <div class="card"><div class="sub" style="line-height:1.55">Un sol fitxer amb <b>totes</b> les dades: plans, seguiment, gràfiques, pes, analítiques, menú i mesures del nutricionista, suplements, Strava i els PDFs. Serveix de còpia de seguretat i per passar-ho a un altre mòbil. Guarda'l en un lloc privat: conté dades de salut. Les claus de Strava no s'hi inclouen.</div>
+      <div class="sub" style="margin-top:6px">${last?`Última exportació: ${esc(last.slice(0,10))}${old>30?' ⚠ fa més d\'un mes':''}`:'⚠ Encara no has fet cap còpia.'}</div>
+      <div class="row" style="margin-top:10px">${DL?'<button class="btn pri" id="ax-all">⬇ Exporta-ho tot</button>':''}<button class="btn sm" id="ax-copy">Copia (sense PDFs)</button></div>
+      <details style="margin-top:10px"><summary class="linkbtn" style="list-style:none">Exporta només el pla (sense dades personals)</summary>
+        <div class="sub" style="margin:6px 0">Objectius, sessions i suplements, sense seguiment, salut ni menú. Útil per compartir el pla amb algú.</div>
+        <div class="row">${DL?'<button class="btn sm" id="ax-pack">⬇ Exporta el pla</button>':''}</div></details>
+      <div class="msg" id="ax-em"></div></div>
+    <div class="sec-title">Importa</div>
+    <div class="card" id="ax-imp"><div class="sub" style="line-height:1.55">Tria un o diversos fitxers alhora (còpia de PEN, fitxer del pla, còpia antiga…). Les dades s'afegeixen a les d'aquest dispositiu; si coincideixen, se substitueixen. Després pots fer «Exporta-ho tot» i tindràs un sol fitxer amb tot.</div>
+      <div class="row" style="margin-top:8px"><input type="file" id="ax-if" multiple accept=".json,application/json" style="flex:1 1 200px"></div>
+      <textarea id="ax-it" rows="3" placeholder="…o enganxa aquí el text d'una còpia" style="margin-top:8px"></textarea>
+      <div class="row" style="margin-top:8px"><button class="btn pri" id="ax-ig">Importa</button></div><div class="msg" id="ax-im" style="white-space:pre-line"></div></div>`;
+  const em=$('#ax-em',pane), stamp=()=>{ try{ localStorage.setItem(AX_LAST,new Date().toISOString()); }catch(e){} };
+  const all=$('#ax-all',pane); if(all) all.onclick=async()=>{ all.disabled=true; em.className='msg'; em.textContent='Preparant…';
+    try{ await saveFile(`pen-tot-${todayKey()}.json`,await fullExport(true),em); if(!/err/.test(em.className)){ stamp(); const t=em.textContent; renderArxiu(); const e2=$('#ax-em'); e2.className='msg'; e2.textContent=t; } }catch(e){ em.className='msg err'; em.textContent='No s\'ha pogut exportar.'; all.disabled=false; } };
+  $('#ax-copy',pane).onclick=async e=>{ await copyText(await fullExport(false),e.target); stamp(); };
+  const pk=$('#ax-pack',pane); if(pk) pk.onclick=()=>saveFile(`pen-pla-${todayKey()}.json`,planPack(),em);
+  $('#ax-ig',pane).onclick=async()=>{ const m=$('#ax-im',pane), files=[...$('#ax-if',pane).files], txt=$('#ax-it',pane).value.trim(), out=[]; let ok=0;
+    const srcs=files.map(f=>({name:f.name,get:()=>f.text()})); if(txt) srcs.push({name:'Text enganxat',get:async()=>txt});
+    if(!srcs.length){ m.className='msg err'; m.textContent='Tria un fitxer o enganxa el text.'; return; }
+    for(const s of srcs){ try{ const o=JSON.parse(await s.get()), n=importBackup(o), f=await restoreFiles(o); ok++;
+        out.push(`✓ ${s.name}: ${n} elements${f?` + ${f} PDF`:''}${(o.privat&&o.privat.menu)||o.menu?' + menú i mesures':''}`); }
+      catch(e){ out.push(`✗ ${s.name}: ${e instanceof SyntaxError?'no és un fitxer vàlid':e.message}`); } }
+    if(ok) refresh('nutricio'); renderArxiu(); const m2=$('#ax-im'); m2.className='msg'+(ok?'':' err'); m2.textContent=out.join('\n'); };
+}
+document.addEventListener('click',e=>{ if(e.target.closest('[data-goarx]')) switchTab('arxiu'); });
+const TABS={avui:renderAvui,setmana:()=>renderSetmana(curWS),pla:renderPla,nutricio:renderNutricio,suplement:renderSuplement,evolucio:renderEvolucio,diari:renderDiari,arxiu:renderArxiu,config:renderConfig};
 const rendered=new Set();
 function refresh(...names){
   names.forEach(n=>{ if(!rendered.has(n)) return; const pane=$('#tab-'+n), a=document.activeElement;
@@ -1703,7 +1751,7 @@ document.addEventListener('focusout',()=>setTimeout(()=>{ $$('.tab-pane[data-dir
 function switchTab(name){
   $$('.tab-btn').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));
   $$('.tab-pane').forEach(p=>p.classList.toggle('active',p.id===`tab-${name}`));
-  if(!rendered.has(name)){ rendered.add(name); TABS[name](); }
+  if(!rendered.has(name)){ rendered.add(name); TABS[name](); } else if(name==='arxiu') renderArxiu();
   $('#main').scrollTop=0;
 }
 $$('.tab-btn').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
