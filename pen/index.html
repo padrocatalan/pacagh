@@ -1707,11 +1707,21 @@ function axSummary(){
   return row('🎯 Objectius / plans',c.length?c.map(x=>esc(x.name||x.main.name)).join(', '):'—')+row('🏃 Sessions registrades',logs)+row('📓 Dies amb diari (aigua, àpats, passes)',days)
     +row('⚖️ Pesades',(STORE.weights||[]).length)+row('🩸 Analítiques',labs)+row('💊 Suplements',supps)+row('🥗 Menú del nutricionista',menu?'Sí':'No')
     +row('📏 Mesures (antropometria)',an?an+' dates':'—')+row('📄 PDFs',pdfs)+row('🟠 Activitats de Strava',sv); }
+function axScan(){ // només llegeix el que hi ha en aquest navegador; no envia res
+  const L=[]; let ls={}; try{ for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); ls[k]=localStorage.getItem(k)||''; } }catch(e){ return 'No es pot llegir l\'emmagatzematge d\'aquest navegador.'; }
+  const j=k=>{ try{ return JSON.parse(ls[k]); }catch(e){ return null; } }, n=o=>o&&typeof o==='object'?Object.keys(o).length:0;
+  const d=j('pla.diari.v1'); if(d) L.push(`pla.diari.v1 (${Math.round(ls['pla.diari.v1'].length/1024)} kB): ${n(d.days)} dies de diari, ${n(d.logs)} sessions, ${(d.weights||[]).length} pesades, ${n(d.plan)} canvis al pla, ${n(d.cycles)} objectius, ${n(d.pdfs)} PDFs`);
+  else L.push('pla.diari.v1: no hi és');
+  const p=j('pla.priv.v2'); L.push(p&&p.menu?`pla.priv.v2: menú ✓, mesures ${(p.antro&&p.antro.dates||[]).length} dates`:'pla.priv.v2 (menú i mesures): no hi és');
+  if(ls['pla.pass.v1']) L.push('pla.pass.v1: hi ha la clau de la versió antiga xifrada (el menú anava dins la pàgina antiga, que ja no existeix: s\'ha d\'importar del fitxer)');
+  const other=Object.keys(ls).filter(k=>!/^(pla\.diari\.v1|pla\.priv\.v2|pla\.pass\.v1|pla\.theme|pla\.zoom|pen\.strava\.v1|pen\.lastexport)$/.test(k)); if(other.length) L.push('Altres claus: '+other.map(k=>`${k} (${ls[k].length} B)`).join(', '));
+  L.push('Adreça: '+location.origin+location.pathname); return esc(L.join('\n')); }
 function renderArxiu(){
   const pane=$('#tab-arxiu'); let last=''; try{ last=localStorage.getItem(AX_LAST)||''; }catch(e){}
   const old=last?Math.round((Date.now()-Date.parse(last))/864e5):null;
   pane.innerHTML=`<div class="sec-title">Què hi ha en aquest dispositiu</div>
     <div class="card">${axSummary()}<div class="sub" style="margin-top:8px">🔒 Tot es guarda només en aquest mòbil. Res no s'envia enlloc.</div></div>
+    <details class="card" style="margin-top:8px"><summary class="linkbtn" style="list-style:none">🔍 Cerca dades antigues en aquest navegador</summary><div id="ax-scan" class="sub" style="margin-top:8px;white-space:pre-line;line-height:1.55">${axScan()}</div></details>
     <div class="sec-title">Exporta</div>
     <div class="card"><div class="sub" style="line-height:1.55">Un sol fitxer amb <b>totes</b> les dades: plans, seguiment, gràfiques, pes, analítiques, menú i mesures del nutricionista, suplements, Strava i els PDFs. Serveix de còpia de seguretat i per passar-ho a un altre mòbil. Guarda'l en un lloc privat: conté dades de salut. Les claus de Strava no s'hi inclouen.</div>
       <div class="sub" style="margin-top:6px">${last?`Última exportació: ${esc(last.slice(0,10))}${old>30?' ⚠ fa més d\'un mes':''}`:'⚠ Encara no has fet cap còpia.'}</div>
