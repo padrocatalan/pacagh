@@ -420,7 +420,10 @@ function plannedKm(e){ const m=[...String(e.d||'').matchAll(/(\d+(?:[.,]\d+)?)\s
 
 /* durades i ritmes (minuts) */
 const HM=21.0975;
-function parseDur(s){ s=String(s==null?'':s).trim().replace(',','.').replace(/[’'′]/g,':').replace(/:$/,''); if(!s) return null;
+function parseDur(s){ s=String(s==null?'':s).trim().toLowerCase().replace(/[’'′"]/g,':').replace(/(\d)\s*h\s*(?=\d)/g,'$1:').replace(/\s*(h|min|m|s)\b\s*/g,(_,u)=>u==='h'?':':' ').trim();
+  // Teclats numèrics sense «:» → «1.45.00», «1,45,00», «1 45 00» o «4.58» també valen (grups de 2 xifres)
+  if(!s.includes(':')&&/^\d+([.,\s]\d{2}){1,2}$/.test(s)) s=s.replace(/[.,\s]/g,':');
+  s=s.replace(',','.').replace(/\s+/g,'').replace(/:$/,''); if(!s) return null;
   const p=s.split(':').map(Number); if(p.some(x=>isNaN(x))) return null;
   if(p.length===1) return p[0]; if(p.length===2) return p[0]+p[1]/60; if(p.length===3) return p[0]*60+p[1]+p[2]/60; return null; }
 function fmtDur(min){ const s=Math.round(min*60), h=Math.floor(s/3600), m=Math.floor(s%3600/60), x=s%60; return h?`${h}:${String(m).padStart(2,'0')}:${String(x).padStart(2,'0')}`:`${m}:${String(x).padStart(2,'0')}`; }
@@ -543,7 +546,7 @@ function subDoc(path,apply,seed,after){
 /* ═════════════ PLA EFECTIU (modificacions + objectiu) ═════════════ */
 const RPE_ADJ=r=>{ r=Number(r); if(!r) return 3; return r<=5?-3:r<=6?0:r<=7?3:r<=8?8:r<=9?15:20; };
 /* Temps objectiu: "1:45" en distàncies llargues és h:mm; el ritme ha de ser plausible (2:30–9:00 /km) */
-function parseGoal(s,dist){ dist=dist||HM; s=String(s||'').trim(); if(!s) return null; const p=s.split(':');
+function parseGoal(s,dist){ dist=dist||HM; s=String(s||'').trim().replace(/(\d)\s*h\s*(?=\d)/gi,'$1:'); if(!s.includes(':')&&/^\d+([.,\s]\d{2}){1,2}$/.test(s)) s=s.replace(/[.,\s]/g,':'); if(!s) return null; const p=s.split(':');
   if(p.length===2&&dist>=15&&+p[0]<6) s=s+':00'; const v=parseDur(s); return v&&v/dist>2.5&&v/dist<9?v:null; }
 
 /* ═════════════ CICLES (objectiu principal + intermedis + sessions) ═════════════ */
@@ -1043,7 +1046,7 @@ function renderWizard(pane){
         <div><label for="wz-s">Inici del pla</label><input type="date" id="wz-s" value="${esc(F.start)}"></div></div>
       <div class="fgrid" style="margin:0"><div><label for="wz-k">Distància</label><select id="wz-k">${DISTS.map(([v,l])=>`<option value="${v}" ${v===dsel?'selected':''}>${l}</option>`).join('')}</select></div>
         <div><label for="wz-ko">Altra (km)</label><input type="text" id="wz-ko" inputmode="decimal" value="${esc(F.distO)}" ${dsel?'disabled':''}></div></div>
-      <div><label for="wz-t">Temps objectiu (h:mm:ss, o mm:ss en curses curtes)</label><input type="text" id="wz-t" inputmode="numeric" value="${esc(F.target)}" placeholder="1:45:00"></div>
+      <div><label for="wz-t">Temps objectiu (h:mm:ss, o mm:ss en curses curtes)</label><input type="text" id="wz-t" inputmode="numeric" value="${esc(F.target)}" placeholder="1:45:00 o 1.45.00"></div>
       <div><label>Dies que pots córrer</label>${dayT('run',F.runDays)}</div>
       <div><label for="wz-l">Dia de la tirada llarga</label><select id="wz-l">${WD_ORDER.map(d=>`<option value="${d}" ${d===F.longDay?'selected':''}>${WD_FULL[d]}</option>`).join('')}</select></div>
       <div><label>Dies de gimnàs</label>${dayT('gym',F.gymDays)}</div>
