@@ -1,4 +1,4 @@
-# Tornar
+# Torna
 
 App web senzilla (PWA, en català) per treballar la disciplina i no abandonar les tasques, amb un enfocament inspirat en la psicoanàlisi.
 
@@ -9,4 +9,5 @@ App web senzilla (PWA, en català) per treballar la disciplina i no abandonar le
 - Abandonar un compromís requereix esperar **24 hores**.
 
 No és teràpia. Les dades es guarden només al navegador (localStorage); es poden exportar i importar.
+Text gran, pas a pas, amb opcions per triar i camp per escriure a cada pregunta.
 Obre `index.html`, o serveix la carpeta (`python3 -m http.server`) per instal·lar-la com a app.
