@@ -728,7 +728,7 @@ function bindSession(root,k,after){
 }
 
 /* ═════════════ AVUI ═════════════ */
-function goalLine(c){ const g=goal(c); return `<div class="kv"><span>🎯 Objectiu: ${esc(c.main.name)}</span><b>${fmtDur(g.fin)} · ${fmtPace(g.pace)}/km</b></div>`; }
+function goalLine(c){ const g=goal(c); return `<div class="kv"><span>🎯 Objectiu: ${esc(c.main.name)}</span><b style="text-align:right;white-space:nowrap;line-height:1.3">${fmtDur(g.fin)}<br><span style="font-weight:600;font-size:.9em;color:var(--fg2)">${fmtPace(g.pace)}/km</span></b></div>`; }
 function upcomingHtml(c){
   const tk=todayKey(), items=(c.mids||[]).filter(m=>m.date>=tk).sort((a,b)=>a.date<b.date?-1:1);
   const dd=k=>{ const n=daysUntil(k); return n===0?'avui':n===1?'demà':n+' dies'; };
