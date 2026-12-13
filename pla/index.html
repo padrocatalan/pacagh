@@ -765,7 +765,7 @@ function renderAvui(){
   pane.innerHTML=`<div class="avui-date">${dl}</div>
     ${c.empty?'':`<div class="progress-wrap"><div class="progress-label"><span>${esc(c.main.name)}</span><span>${done} / ${total} dies · ${pct}%</span></div>
     <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div></div>`}
-    ${content}${!c.empty&&tk<=c.main.date?upcomingHtml(c):''}${menu}${waterCard(tk,true)}${gymCard()}`;
+    ${content}${svDayHtml(tk)}${!c.empty&&tk<=c.main.date?upcomingHtml(c):''}${menu}${waterCard(tk,true)}${stepsCard(tk)}${gymCard()}`;
   bindSession(pane,tk,renderAvui); if(tk>c.main.date) bindSession(pane,c.main.date,renderAvui);
   const nb=$('#av-new',pane); if(nb) nb.onclick=openWizard;
   bindWater(pane,()=>{ renderAvui(); refresh('diari'); });
@@ -802,7 +802,7 @@ function selectDay(dk){
   const det=$('#day-detail'); if(!det) return; const c=VC();
   if(dk<c.start||dk>c.main.date){ det.innerHTML=`<div class="rest-card"><div class="rest-emoji">📅</div><div class="rest-title">Fora del pla</div></div>`; return; }
   const e=P(dk,c);
-  det.innerHTML=(e?renderCard(e)+poolTip(dk):`<div class="rest-card"><div class="rest-emoji">—</div><div class="rest-title">Res programat</div></div>`)+logBox(dk)+editBox(dk);
+  det.innerHTML=(e?renderCard(e)+poolTip(dk):`<div class="rest-card"><div class="rest-emoji">—</div><div class="rest-title">Res programat</div></div>`)+svDayHtml(dk)+logBox(dk)+editBox(dk);
   bindSession(det,dk,()=>renderSetmana(curWS));
 }
 
@@ -1420,7 +1420,8 @@ function lineChart(cfg){
       const hit=$('.hit',svg); hit.addEventListener('pointermove',show); hit.addEventListener('pointerdown',show); hit.addEventListener('pointerleave',()=>{ tip.style.display='none'; hl.style.display='none'; });
       const tb=$(`[data-tt="${id}"]`,root); tb.onclick=()=>{ const t=$('#'+id+'-t',root), on=t.style.display==='none'; t.style.display=on?'':'none'; box.style.display=on?'none':''; tb.textContent=on?'Gràfic':'Taula'; }; }};
 }
-function renderEvolucio(){
+function renderEvolucio(){ renderEvolucioBase(); const pane=$('#tab-evolucio'); pane.insertAdjacentHTML('beforeend',healthHtml()); bindHealth(pane); }
+function renderEvolucioBase(){
   const pane=$('#tab-evolucio');
   const wl=STORE.weights.map(w=>({k:w.k,v:w.v})), wr=STORE.weights.slice().sort((a,b)=>a.k<b.k?1:-1).slice(0,6);
   const reg=`<div class="card"><h3>Registra el teu pes</h3><div class="row"><input type="date" id="wd" value="${todayKey()}" style="flex:1 1 130px" aria-label="Data"><input type="number" id="wv" step="0.1" placeholder="kg" style="flex:1 1 80px" aria-label="Pes en kg"><button class="btn pri" id="wadd">Afegeix</button></div>
@@ -1623,6 +1624,7 @@ function renderConfig(){
         <div class="row"><input type="file" id="cf-if" accept=".json,application/json" style="flex:1 1 200px"></div>
         <textarea id="cf-it" rows="3" placeholder="…o enganxa aquí el text de la còpia" style="margin-top:8px"></textarea>
         <div class="row" style="margin-top:8px"><button class="btn pri" id="cf-ig">Importa</button></div><div class="msg" id="cf-im"></div></details></div>
+    ${stravaCard()}
     <div class="sec-title">Aparença</div>
     <div class="card"><div class="seg">${[['auto','◐ Auto'],['light','☀ Clar'],['dark','☾ Fosc']].map(([v,l])=>`<button data-th="${v}" class="${th===v?'on-acc':''}">${l}</button>`).join('')}</div></div>
     <div class="sec-title">Mida del text</div>
@@ -1649,6 +1651,7 @@ function renderConfig(){
   const backup=()=>JSON.stringify({exportat:new Date().toISOString(),dades:STORE,privat:PRIV},null,1);
   const bk=$('#cf-bk',pane); if(bk) bk.onclick=()=>saveFile(`pen-copia-${todayKey()}.json`,backup(),$('#cf-bm',pane));
   $('#cf-bkc',pane).onclick=e=>copyText(backup(),e.target);
+  bindStrava(pane);
   $('#cf-ig',pane).onclick=async()=>{ const m=$('#cf-im',pane), f=$('#cf-if',pane).files[0]; let txt=$('#cf-it',pane).value.trim();
     try{ if(f) txt=await f.text(); if(!txt) throw new Error('Tria un fitxer o enganxa el text.');
       const n=importBackup(JSON.parse(txt)); m.className='msg'; m.textContent=`Importat: ${n} elements${PRIV?' + menú i mesures':''}.`; }
@@ -1673,7 +1676,8 @@ function importBackup(o){
     STORE.cycles[id]=cur&&!c.w?Object.assign({},cur,clone(c)):cur&&!cur.w?Object.assign(clone(c),{mids:cur.mids||c.mids,goalManual:cur.goalManual!=null?cur.goalManual:c.goalManual}):clone(c); n++; });
   ['days','logs','plan'].forEach(k=>{ const src=d[k]; if(!src||typeof src!=='object') return;
     Object.keys(src).forEach(id=>{ if(!src[id]) return; STORE[k][id]=clone(src[id]); n++; persist({days:'diary',logs:'logs',plan:'plan'}[k]+'/'+id,()=>STORE[k][id]||null); }); });
-  ['waterGoal','weights','gymUrl','gymNote','classes','goalManual','shop'].forEach(k=>{ if(d[k]!==undefined&&d[k]!==null){ STORE[k]=clone(d[k]); n++; } });
+  ['waterGoal','weights','gymUrl','gymNote','classes','goalManual','shop','health'].forEach(k=>{ if(d[k]!==undefined&&d[k]!==null){ STORE[k]=clone(d[k]); n++; } });
+  if(d.strava&&typeof d.strava==='object') Object.assign(STORE.strava,clone(d.strava));
   if(d.set) STORE.set=Object.assign({},SET_DEF,d.set);
   const sp=isPack?o.supps:d.supps; if(sp&&Array.isArray(sp.list)){ STORE.supps=clone(sp); saveSupps(); n++; }
   const act=isPack?o.activeCycle:d.activeCycle; if(act) STORE.activeCycle=act;
@@ -1742,6 +1746,16 @@ function chatReply(raw){
     if(!rec.rpe) msg+='\nQuin esforç t\'ha costat, de l\'1 al 10? Escriu per exemple «esforç 6».';
     return msg; }
   if(/^(esforc|rpe)\s*\d{1,2}$/.test(q)&&STORE.logs[day]){ STORE.logs[day].rpe=rpe; saveLog(day); refresh('avui','setmana','pla'); return `Esforç ${rpe}/10 afegit al registre d'${dayLbl.toLowerCase()}.`; }
+  // ── Passes, alçada, salut, Strava
+  const stp=(q.match(/(\d{1,3}(?:[.\s]\d{3})|\d{3,6})\s*passes|passes\D{0,6}(\d{1,3}(?:[.\s]\d{3})|\d{3,6})/)||[]).slice(1).find(Boolean);
+  if(stp){ const v=parseInt(String(stp).replace(/[.\s]/g,''),10); if(v>0&&v<200000){ const r=dayRec(day); r.steps=v; saveDay(day); refresh('avui','evolucio'); const a=stepsAvg(7); return `👟 ${v.toLocaleString('ca-ES')} passes (${dayLbl.toLowerCase()}).`+(a?` Mitjana 7 dies: ${a.avg.toLocaleString('ca-ES')}.`:''); } }
+  const alc=(q.match(/(?:alcada|mesuro|faig)\D{0,6}(1[.,]\d{2}|\d{3})\s*(?:cm|m)?/)||[])[1];
+  if(alc&&/alcada|mesuro|faig 1/.test(q)){ let v=numOf(alc); if(v<3) v=Math.round(v*100); if(v>=120&&v<=230){ STORE.health.height=String(v); saveHealth(); refresh('evolucio'); const B=bmi(); return `Alçada: ${v} cm.`+(B?` IMC actual: ${nf(B.v,1)}.`:''); } }
+  if(/suggeriment|consell|recomana|que milloro|com puc millorar/.test(q)){ const S=suggestions(); return S.length?'💡 '+S.map(([i,t])=>i+' '+t).join('\n\n'):'Res a destacar ara mateix. Continua així!'; }
+  if(/analitica|ferritina|hemoglobina|vitamina d|colesterol|glucosa|tsh|b12/.test(q)){ const L=latestLabs(), ks=Object.keys(L); if(!ks.length) return 'No tens cap analítica apuntada. Afegeix-la a Evolució → Analítiques.';
+    const want=ks.filter(k=>q.includes(norm(labName(L[k][0])).split(' ')[0])); const show=(want.length?want:ks);
+    return '🩸 '+show.map(k=>{ const x=L[k][L[k].length-1], f=labFlag(x); return `${labName(x)}: ${lv(x.v)} ${x.u||''}${f==='alt'?' ↑':f==='baix'?' ↓':''} (${fmtD(x.d)} ${x.d.slice(0,4)})`; }).join('\n'); }
+  if(/strava|sincronitz/.test(q)){ if(!SV.refresh) return 'Strava no està connectat. Ho pots fer a Config → Strava.'; svSync(true).then(n=>setTimeout(()=>chatAdd('bot',`🟧 Strava: ${n} activitats llegides.`),400)).catch(e=>setTimeout(()=>chatAdd('bot','🟧 '+e.message),400)); return 'Sincronitzant amb Strava…'; }
   // ── Pes
   const kg=(q.match(/(?:pes|peso|pesat|pesava|pese)\D{0,10}(\d{2,3}(?:[.,]\d)?)|(\d{2,3}(?:[.,]\d)?)\s*(?:kg|quilos|kilos)\b/)||[]).slice(1).find(Boolean);
   if(kg&&!km){ const v=numOf(kg); if(!(v>20&&v<250)) return 'Aquest pes no em quadra. Escriu-lo com «pes 79,4».';
@@ -1783,7 +1797,10 @@ Pots escriure:
 • «500 ml d'aigua», «un got», «una ampolla»
 • «què sopo», «menú de demà»
 • «suplements», «creatina»
-• «objectiu», «quants dies falten», «com vaig»`;
+• «objectiu», «quants dies falten», «com vaig»
+• «9500 passes», «alçada 175»
+• «analítica», «ferritina», «suggeriments»
+• «sincronitza Strava»`;
 function chatAdd(who,txt){ CHAT.push({who,txt}); const log=$('#chat-log'); if(!log) return; const b=document.createElement('div'); b.className='cmsg '+who; b.textContent=txt; log.appendChild(b); log.scrollTop=log.scrollHeight; }
 function chatSend(t){ t=String(t||'').trim(); if(!t) return; chatAdd('me',t); let r; try{ r=chatReply(t); }catch(e){ r='Alguna cosa ha fallat: '+(e&&e.message||e); } if(r) setTimeout(()=>chatAdd('bot',r),120); }
 function initChat(){
@@ -1799,6 +1816,164 @@ function initChat(){
   $('#chat-f').onsubmit=e=>{ e.preventDefault(); const i=$('#chat-t'); chatSend(i.value); i.value=''; };
   pnl.querySelector('.chat-chips').onclick=e=>{ const b=e.target.closest('[data-cq]'); if(b) chatSend(b.dataset.cq); };
 }
+
+/* ═════════════ SALUT: alçada, analítiques, passes i suggeriments (tot local) ═════════════ */
+if(!STORE.health||typeof STORE.health!=='object') STORE.health={height:'',labs:[]};
+if(!Array.isArray(STORE.health.labs)) STORE.health.labs=[];
+const saveHealth=()=>{ saveLocal(); };
+// Valors de referència orientatius per a adults; el laboratori pot fer servir altres rangs (es poden canviar a cada analítica)
+const LAB_DEF=[
+ ['hb','Hemoglobina','g/dL',13,17],['hto','Hematòcrit','%',40,52],['ferritina','Ferritina','ng/mL',30,300],['ferro','Ferro','µg/dL',60,170],
+ ['vitd','Vitamina D (25-OH)','ng/mL',30,100],['b12','Vitamina B12','pg/mL',200,900],['folat','Àcid fòlic','ng/mL',4,20],
+ ['glucosa','Glucosa','mg/dL',70,100],['hba1c','HbA1c','%',4,5.7],['col','Colesterol total','mg/dL',0,200],['ldl','LDL','mg/dL',0,130],
+ ['hdl','HDL','mg/dL',40,100],['tg','Triglicèrids','mg/dL',0,150],['tsh','TSH','µUI/mL',0.4,4.5],['creat','Creatinina','mg/dL',0.7,1.3],
+ ['ck','CK (creatina-cinasa)','U/L',30,300],['pcr','PCR','mg/L',0,5],['uric','Àcid úric','mg/dL',3.5,7.2],['mg','Magnesi','mg/dL',1.7,2.4],
+ ['testo','Testosterona','ng/dL',300,1000],['cortisol','Cortisol (matí)','µg/dL',6,23]];
+const LABMAP=Object.fromEntries(LAB_DEF.map(x=>[x[0],x]));
+const lv=v=>String(v).replace('.',',');
+const labName=it=>it.p&&LABMAP[it.p]?LABMAP[it.p][1]:(it.name||it.p);
+function labFlag(it){ const v=+it.v, lo=it.lo!==''&&it.lo!=null?+it.lo:null, hi=it.hi!==''&&it.hi!=null?+it.hi:null; if(isNaN(v)||(lo==null&&hi==null)) return ''; if(lo!=null&&v<lo) return 'baix'; if(hi!=null&&v>hi) return 'alt'; return 'ok'; }
+function latestLabs(){ const out={}; STORE.health.labs.slice().sort((a,b)=>a.d<b.d?-1:1).forEach(L=>L.items.forEach(it=>{ const key=it.p||it.name; if(!out[key]) out[key]=[]; out[key].push({d:L.d,...it}); })); return out; }
+const bmi=()=>{ const h=+STORE.health.height/100, w=STORE.weights.slice().sort((a,b)=>a.k<b.k?1:-1)[0]; return h>1&&w?{v:w.v/(h*h),kg:w.v,k:w.k}:null; };
+function stepsAvg(n){ const tk=todayKey(); let s=0,c=0; for(let i=0;i<n;i++){ const r=STORE.days[shiftKey(tk,-i)]; if(r&&r.steps){ s+=r.steps; c++; } } return c?{avg:Math.round(s/c),days:c}:null; }
+function suggestions(){
+  const S=[], L=latestLabs(), last=k=>L[k]&&L[k][L[k].length-1], tk=todayKey();
+  const f=last('ferritina'); if(f&&+f.v<30) S.push(['⚠','Ferritina baixa ('+lv(f.v)+' '+(f.u||'ng/mL')+'). En corredors és freqüent i fa rendir menys. Comenta-ho amb el metge abans de prendre ferro pel teu compte.']);
+  else if(f&&+f.v<50) S.push(['ℹ','Ferritina justa per a algú que entrena ('+lv(f.v)+'). Val la pena vigilar-la a la propera analítica.']);
+  const hb=last('hb'); if(hb&&labFlag(hb)==='baix') S.push(['⚠','Hemoglobina per sota del rang. Pot explicar fatiga i pulsacions altes: consulta-ho amb el metge.']);
+  const vd=last('vitd'); if(vd&&+vd.v<30){ const sup=curSupps().list.some(s=>/vitamina d|d3/i.test(s.name)); S.push(['ℹ','Vitamina D baixa ('+lv(vd.v)+').'+(sup?' Ja prens vitamina D: torna a mesurar-la d\'aquí a 2–3 mesos.':' Pregunta al metge o al nutricionista si cal un suplement.')]); }
+  if(vd&&+vd.v>100) S.push(['⚠','Vitamina D alta ('+lv(vd.v)+'). Revisa la dosi del suplement amb el metge.']);
+  const b12=last('b12'); if(b12&&labFlag(b12)==='baix') S.push(['ℹ','Vitamina B12 baixa: comenta-ho amb el metge o el nutricionista.']);
+  ['glucosa','hba1c','ldl','tg','col'].forEach(k=>{ const x=last(k); if(x&&labFlag(x)==='alt') S.push(['ℹ',`${labName(x)} per sobre del rang (${lv(x.v)} ${x.u||''}). Comparteix-ho amb el nutricionista: és un punt per ajustar l'alimentació.`]); });
+  const ck=last('ck'); if(ck&&labFlag(ck)==='alt') S.push(['ℹ','CK alta: sovint és per un entrenament dur els dies abans de l\'analítica. Si no és el cas, consulta-ho.']);
+  const tsh=last('tsh'); if(tsh&&labFlag(tsh)!=='ok') S.push(['⚠','TSH fora de rang: cal que ho valori el metge.']);
+  Object.values(L).forEach(arr=>{ const x=arr[arr.length-1]; if(x.d<shiftKey(tk,-365)) return; }); const lastLab=STORE.health.labs.map(l=>l.d).sort().pop();
+  if(!lastLab) S.push(['ℹ','No tens cap analítica apuntada. Si en tens una de recent, entra-la: els suggeriments en tindran en compte els valors.']);
+  else if(lastLab<shiftKey(tk,-365)) S.push(['ℹ','La darrera analítica és de fa més d\'un any ('+fmtD(lastLab)+' '+lastLab.slice(0,4)+'). Amb tant d\'entrenament, convé fer-ne una.']);
+  const B=bmi(); if(B&&B.v>=25) S.push(['ℹ',`IMC ${nf(B.v,1)}. L'IMC no distingeix múscul de greix: el % de greix i la cintura són millors indicadors.`]);
+  const W=STORE.weights.slice().sort((a,b)=>a.k<b.k?-1:1); if(W.length>=2){ const a=W.find(w=>w.k>=shiftKey(tk,-28))||W[0], z=W[W.length-1], wk=Math.max(1,(DKEY(z.k)-DKEY(a.k))/(7*864e5)), rate=(z.v-a.v)/wk;
+    if(rate<-z.v*0.01) S.push(['⚠',`Perds pes de pressa (${nf(rate,2)} kg/setmana). Amb entrenament de qualitat, més d'un 1 % setmanal sol fer perdre múscul i rendiment.`]); }
+  const st=stepsAvg(7); if(st&&st.avg<6000) S.push(['ℹ',`Mitjana de ${st.avg.toLocaleString('ca-ES')} passes els darrers dies. Caminar més els dies sense entrenament ajuda a recuperar i a la composició corporal.`]);
+  const c=ACT(); if(!c.empty){ const m=compliance(c); if(m.plan>=4&&m.done/m.plan<0.6) S.push(['ℹ',`Has fet el ${Math.round(m.done/m.plan*100)} % de les sessions. Prioritza les sessions clau 🔑 i no recuperis les que et saltes.`]);
+    const recent=[0,1,2,3,4,5,6].map(i=>STORE.logs[shiftKey(tk,-i)]).filter(l=>l&&+l.rpe>=8); if(recent.length>=3) S.push(['⚠','Tres o més sessions amb esforç alt (≥8) aquesta setmana: vigila la fatiga i dorm bé. Si persisteix, fes un dia de descans extra.']); }
+  return S;
+}
+function healthHtml(){
+  const H=STORE.health, B=bmi(), L=latestLabs(), st=stepsAvg(7), S=suggestions();
+  const labsRows=Object.values(L).map(arr=>{ const x=arr[arr.length-1], p=arr.length>1?arr[arr.length-2]:null, fl=labFlag(x);
+    return `<div class="kv"><span>${esc(labName(x))}<br><span class="sub">${fmtD(x.d)} ${x.d.slice(0,4)}${x.lo!==''&&x.lo!=null||x.hi!==''&&x.hi!=null?' · ref. '+esc(x.lo??'')+'–'+esc(x.hi??''):''}${p?` · abans ${esc(p.v)}`:''}</span></span>
+      <b style="color:var(--${fl==='ok'?'ok':fl?'race':'fg'})">${esc(lv(x.v))} ${esc(x.u||'')}${fl==='alt'?' ↑':fl==='baix'?' ↓':''}</b></div>`; }).join('');
+  return `<div class="sec-title">Salut</div>
+  <div class="card"><h3>💡 Suggeriments</h3>${S.length?S.map(([i,t])=>`<div class="kv" style="align-items:flex-start"><span>${i} ${esc(t)}</span></div>`).join(''):'<div class="sub">Res a destacar ara mateix.</div>'}
+    <div class="sub" style="margin-top:6px">Són orientacions automàtiques a partir de les teves dades; no substitueixen el metge ni el nutricionista.</div></div>
+  <div class="card"><h3>📏 Dades bàsiques</h3><div class="row"><label for="h-h" class="sub" style="flex:0 0 auto">Alçada (cm)</label><input type="number" id="h-h" value="${esc(H.height)}" style="flex:1 1 90px" inputmode="numeric"><button class="btn sm" id="h-hs">Desa</button></div>
+    ${B?`<div class="kv" style="margin-top:8px"><span>IMC (amb ${nf(B.kg,1)} kg del ${fmtD(B.k)})</span><b>${nf(B.v,1)}</b></div>`:''}
+    ${st?`<div class="kv"><span>Passes: mitjana dels darrers 7 dies</span><b>${st.avg.toLocaleString('ca-ES')}</b></div>`:''}</div>
+  <div class="card"><div class="chead"><h3>🩸 Analítiques</h3><button class="btn sm" id="lab-add">＋ Afegeix</button></div>
+    <div id="lab-form"></div>${labsRows||'<div class="sub">Encara no n\'hi ha cap.</div>'}
+    ${H.labs.length?`<details style="margin-top:8px"><summary class="linkbtn" style="list-style:none">Analítiques desades (${H.labs.length})</summary>${H.labs.slice().sort((a,b)=>a.d<b.d?1:-1).map(l=>`<div class="kv"><span>${fmtD(l.d)} ${l.d.slice(0,4)} · ${l.items.length} valors</span><button class="btn sm danger" data-labdel="${esc(l.id)}">Elimina</button></div>`).join('')}</details>`:''}</div>`;
+}
+function labForm(){
+  const row=(i)=>`<div class="lab-row" style="display:grid;grid-template-columns:1.6fr .8fr .6fr .6fr;gap:6px;margin-top:6px">
+    <select data-lp aria-label="Paràmetre"><option value="">—</option>${LAB_DEF.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('')}<option value="_">Altre…</option></select>
+    <input type="text" data-lv inputmode="decimal" placeholder="Valor" aria-label="Valor"><input type="text" data-llo inputmode="decimal" placeholder="mín" aria-label="Mínim"><input type="text" data-lhi inputmode="decimal" placeholder="màx" aria-label="Màxim">
+    <input type="text" data-ln placeholder="Nom (si és «Altre»)" aria-label="Nom" style="grid-column:1/3;display:none"><input type="text" data-lu placeholder="unitat" aria-label="Unitat" style="grid-column:3/5;display:none"></div>`;
+  return `<div class="frm" style="background:var(--bg);padding:10px;border-radius:12px;margin-bottom:10px"><div><label for="lab-d">Data de l'analítica</label><input type="date" id="lab-d" value="${todayKey()}"></div>
+    <div class="sub">Tria el paràmetre i escriu el valor. El rang de referència s'omple sol; canvia'l pel del teu laboratori si és diferent.</div>
+    <div id="lab-rows">${row()}${row()}${row()}</div>
+    <div class="row"><button class="btn sm" id="lab-more" type="button">＋ Una fila més</button></div>
+    <div class="row"><button class="btn pri" id="lab-save">Desa l'analítica</button><button class="btn" id="lab-cancel">Cancel·la</button></div><div class="msg" id="lab-msg"></div></div>`;
+}
+function bindHealth(pane){
+  const hs=$('#h-hs',pane); if(hs) hs.onclick=()=>{ const v=+$('#h-h',pane).value; if(v&&(v<120||v>230)) return; STORE.health.height=v?String(v):''; saveHealth(); renderEvolucio(); };
+  const add=$('#lab-add',pane); if(!add) return;
+  const bindRows=()=>$$('.lab-row',pane).forEach(r=>{ const sel=$('[data-lp]',r); sel.onchange=()=>{ const d=LABMAP[sel.value]; const other=sel.value==='_';
+      $('[data-ln]',r).style.display=other?'':'none'; $('[data-lu]',r).style.display=other?'':'none';
+      if(d){ $('[data-llo]',r).value=d[3]; $('[data-lhi]',r).value=d[4]; $('[data-lv]',r).placeholder='Valor ('+d[2]+')'; } }; });
+  add.onclick=()=>{ $('#lab-form',pane).innerHTML=labForm(); bindRows();
+    $('#lab-more',pane).onclick=()=>{ $('#lab-rows',pane).insertAdjacentHTML('beforeend',labForm().match(/<div class="lab-row"[\s\S]*?<\/div>/)[0]); bindRows(); };
+    $('#lab-cancel',pane).onclick=()=>{ $('#lab-form',pane).innerHTML=''; };
+    $('#lab-save',pane).onclick=()=>{ const d=$('#lab-d',pane).value, m=$('#lab-msg',pane), items=[];
+      $$('.lab-row',pane).forEach(r=>{ const p=$('[data-lp]',r).value, v=$('[data-lv]',r).value.trim().replace(',','.'); if(!p||v==='') return;
+        const it={v,lo:$('[data-llo]',r).value.trim().replace(',','.'),hi:$('[data-lhi]',r).value.trim().replace(',','.')};
+        if(p==='_'){ it.name=$('[data-ln]',r).value.trim()||'Altre'; it.u=$('[data-lu]',r).value.trim(); } else { it.p=p; it.u=LABMAP[p][2]; } items.push(it); });
+      if(!d||!items.length){ m.className='msg err'; m.textContent='Cal la data i almenys un valor.'; return; }
+      STORE.health.labs.push({id:'lab'+Date.now().toString(36),d,items}); saveHealth(); renderEvolucio(); };
+  };
+  $$('[data-labdel]',pane).forEach(b=>b.onclick=()=>{ if(b.dataset.c!=='1'){ b.dataset.c='1'; b.textContent='Segur?'; return; } STORE.health.labs=STORE.health.labs.filter(l=>l.id!==b.dataset.labdel); saveHealth(); renderEvolucio(); });
+}
+function stepsCard(k){ const r=STORE.days[k]||{}; return `<div class="card" data-stk="${k}"><div class="chead"><h3>👟 Passes</h3>${r.steps?`<b>${r.steps.toLocaleString('ca-ES')}</b>`:''}</div>
+  <div class="row"><input type="number" inputmode="numeric" data-steps placeholder="p. ex. 9500" value="${r.steps||''}" style="flex:1 1 120px" aria-label="Passes d'avui"><button class="btn sm" data-stsave>Desa</button></div>
+  <div class="sub" style="margin-top:4px">Copia-les del comptador del mòbil o del rellotge (una web app no les pot llegir sola).</div></div>`; }
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-stsave]'); if(!b) return; const box=b.closest('[data-stk]'), k=box.dataset.stk, v=parseInt($('[data-steps]',box).value,10);
+  const r=dayRec(k); if(v>0&&v<200000) r.steps=v; else delete r.steps; saveDay(k); refresh('avui','evolucio','diari'); });
+
+/* ═════════════ STRAVA (el mòbil parla directament amb Strava; claus i dades només en aquest dispositiu) ═════════════ */
+const SV_KEY='pen.strava.v1';
+let SV=(()=>{ try{ return JSON.parse(localStorage.getItem(SV_KEY)||'null')||{}; }catch(e){ return {}; } })();
+const svSave=()=>{ try{ localStorage.setItem(SV_KEY,JSON.stringify(SV)); }catch(e){} };
+if(!STORE.strava||typeof STORE.strava!=='object') STORE.strava={};
+const SV_REDIRECT=()=>location.origin+location.pathname;
+const SV_TYPE={Run:['rod','🏃','Cursa'],TrailRun:['rod','🏃','Trail'],VirtualRun:['rod','🏃','Cinta'],Walk:['desc','🚶','Caminada'],Hike:['desc','🥾','Excursió'],Ride:['gym','🚴','Bici'],VirtualRide:['gym','🚴','Bici estàtica'],Swim:['pisc','🏊','Natació'],WeightTraining:['gym','💪','Gym'],Workout:['gym','💪','Entrenament'],Yoga:['pil','🧘','Ioga'],Pilates:['pil','🧘','Pilates']};
+let SV_MSG='';
+function svAuthorize(){ const st=Math.random().toString(36).slice(2); SV.state=st; svSave();
+  location.href='https://www.strava.com/oauth/authorize?'+new URLSearchParams({client_id:SV.cid,response_type:'code',redirect_uri:SV_REDIRECT(),approval_prompt:'auto',scope:'read,activity:read_all',state:st}); }
+async function svToken(body){ const r=await fetch('https://www.strava.com/oauth/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(Object.assign({client_id:SV.cid,client_secret:SV.secret},body))});
+  if(!r.ok) throw new Error('Strava ha refusat la connexió ('+r.status+'). Revisa el Client ID i el Client Secret.');
+  const j=await r.json(); SV.access=j.access_token; SV.refresh=j.refresh_token; SV.exp=j.expires_at; if(j.athlete) SV.who=[j.athlete.firstname,j.athlete.lastname].filter(Boolean).join(' '); svSave(); }
+async function svAccess(){ if(!SV.refresh) throw new Error('Strava no està connectat.'); if(!SV.access||SV.exp<Date.now()/1000+120) await svToken({grant_type:'refresh_token',refresh_token:SV.refresh}); return SV.access; }
+async function svCallback(){ const u=new URL(location.href), code=u.searchParams.get('code'), st=u.searchParams.get('state'), err=u.searchParams.get('error');
+  if(!code&&!err) return; history.replaceState(null,'',SV_REDIRECT());
+  if(err){ SV_MSG='Has cancel·lat la connexió amb Strava.'; return; }
+  if(!SV.state||st!==SV.state){ SV_MSG='La resposta de Strava no coincideix: torna-ho a provar.'; return; }
+  try{ await svToken({code,grant_type:'authorization_code'}); delete SV.state; svSave(); SV_MSG='Strava connectat.'; await svSync(true); }catch(e){ SV_MSG=e.message; } refresh('config'); }
+async function svSync(force){
+  if(!SV.refresh) return 0; if(!force&&SV.last&&Date.now()-SV.last<3600e3) return 0;
+  const tok=await svAccess(), c=ACT(); const from=SV.after||Math.floor(DKEY(c.empty?shiftKey(todayKey(),-30):c.start).getTime()/1000)-86400;
+  let page=1, n=0, maxT=from;
+  for(;page<=5;page++){ const r=await fetch(`https://www.strava.com/api/v3/athlete/activities?after=${from}&per_page=100&page=${page}`,{headers:{Authorization:'Bearer '+tok}});
+    if(r.status===429) throw new Error('Strava limita les consultes: torna-ho a provar d\'aquí a 15 minuts.');
+    if(!r.ok) throw new Error('Error en llegir les activitats de Strava ('+r.status+').');
+    const list=await r.json(); if(!list.length) break;
+    list.forEach(a=>{ const k=String(a.start_date_local).slice(0,10), t=Date.parse(a.start_date)/1000; if(t>maxT) maxT=t;
+      STORE.strava[a.id]={k,type:a.sport_type||a.type,name:a.name,km:Math.round(a.distance/10)/100,s:a.moving_time,hr:a.average_heartrate?Math.round(a.average_heartrate):null,elev:Math.round(a.total_elevation_gain||0)}; n++; });
+    if(list.length<100) break; }
+  SV.after=Math.max(from,maxT-60); SV.last=Date.now(); svSave(); svAutoLog(); saveLocal(); refresh('avui','setmana','pla','diari','config'); return n;
+}
+function svAutoLog(){ // omple el registre dels dies sense registre amb la cursa més llarga de Strava
+  const byDay={}; Object.values(STORE.strava).forEach(a=>{ if(!/Run/.test(a.type)) return; (byDay[a.k]=byDay[a.k]||[]).push(a); });
+  Object.entries(byDay).forEach(([k,arr])=>{ if(STORE.logs[k]&&STORE.logs[k].st&&STORE.logs[k].src!=='strava') return;
+    const km=arr.reduce((s,a)=>s+a.km,0), sec=arr.reduce((s,a)=>s+a.s,0), hr=arr.find(a=>a.hr);
+    const h=Math.floor(sec/3600), m=Math.floor(sec%3600/60), s=sec%60, t=h?`${h}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`:`${m}:${String(s).padStart(2,'0')}`;
+    STORE.logs[k]=Object.assign({},STORE.logs[k]||{},{st:'done',km:nfa(Math.round(km*100)/100),t,src:'strava',notes:arr.map(a=>a.name).join(' + '),ts:new Date().toISOString()}); if(hr) STORE.logs[k].hr=String(hr.hr); saveLog(k); });
+}
+function svDayHtml(k){ const arr=Object.values(STORE.strava).filter(a=>a.k===k); if(!arr.length) return '';
+  return `<div class="card"><h3>🟧 Strava</h3>${arr.map(a=>{ const T=SV_TYPE[a.type]||['', '🏅', a.type]; const pace=a.km&&/Run|Walk|Hike/.test(a.type)?' · '+fmtPace(a.s/60/a.km)+'/km':'';
+    return `<div class="kv"><span>${T[1]} ${esc(a.name)}</span><b>${a.km?nfa(a.km)+' km · ':''}${fmtDur(a.s/60)}${pace}${a.hr?' · '+a.hr+' ppm':''}</b></div>`; }).join('')}</div>`; }
+function stravaCard(){
+  const on=!!SV.refresh;
+  return `<div class="sec-title">Strava</div><div class="card">
+    ${on?`<div class="sub" style="font-size:14px;color:var(--fg2)">🟧 Connectat${SV.who?' com a '+esc(SV.who):''}. ${SV.last?'Darrera sincronització: '+new Date(SV.last).toLocaleString('ca-ES',{dateStyle:'short',timeStyle:'short'})+'.':''}<br>Les curses de Strava omplen sol el registre dels dies que no has apuntat a mà. La resta d'activitats (bici, gym, natació…) es veuen al dia corresponent.</div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="sv-sync">Sincronitza ara</button><button class="btn sm danger" id="sv-off">Desconnecta</button></div>`
+    :`<div class="sub" style="font-size:14px;color:var(--fg2);line-height:1.55">Connecta el teu compte de Strava perquè les activitats entrin soles. El mòbil parla directament amb Strava: les dades no passen per cap altre servidor.<br><br>
+      Cal una «aplicació API» pròpia de Strava (és gratuïta i es fa una sola vegada):<br>
+      1. Entra a <b>strava.com/settings/api</b> amb el teu compte.<br>2. Crea l'aplicació: nom «PEN», web i <b>Authorization Callback Domain</b>: <code>${esc(location.hostname)}</code>.<br>3. Copia aquí el <b>Client ID</b> i el <b>Client Secret</b>.</div>
+      <div class="fgrid" style="margin-top:8px"><div><label for="sv-cid">Client ID</label><input type="text" id="sv-cid" inputmode="numeric" value="${esc(SV.cid||'')}"></div>
+      <div><label for="sv-sec">Client Secret</label><input type="password" id="sv-sec" value="${esc(SV.secret||'')}" autocomplete="off"></div></div>
+      <div class="row"><button class="btn pri" id="sv-go">Connecta amb Strava</button></div>
+      <div class="sub" style="margin-top:6px">El Client Secret es guarda només en aquest mòbil i no s'inclou a les còpies.</div>`}
+    <div class="msg${/no |error|refusat|cancel|coincideix|limita/i.test(SV_MSG)?' err':''}" id="sv-msg">${esc(SV_MSG)}</div></div>`;
+}
+function bindStrava(pane){
+  const go=$('#sv-go',pane); if(go) go.onclick=()=>{ SV.cid=$('#sv-cid',pane).value.trim(); SV.secret=$('#sv-sec',pane).value.trim(); if(!SV.cid||!SV.secret){ const m=$('#sv-msg',pane); m.className='msg err'; m.textContent='Cal el Client ID i el Client Secret.'; return; } svSave(); svAuthorize(); };
+  const sy=$('#sv-sync',pane); if(sy) sy.onclick=async()=>{ const m=$('#sv-msg',pane); sy.disabled=true; m.className='msg'; m.textContent='Sincronitzant…';
+    try{ const n=await svSync(true); SV_MSG=`Fet: ${n} activitats llegides.`; }catch(e){ SV_MSG=e.message; } renderConfig(); };
+  const off=$('#sv-off',pane); if(off) off.onclick=()=>{ if(off.dataset.c!=='1'){ off.dataset.c='1'; off.textContent='Segur? (les activitats ja importades es queden)'; return; }
+    if(SV.access) fetch('https://www.strava.com/oauth/deauthorize',{method:'POST',headers:{Authorization:'Bearer '+SV.access}}).catch(()=>{});
+    SV={cid:SV.cid}; svSave(); SV_MSG='Desconnectat.'; renderConfig(); };
+}
+svCallback().then(()=>svSync(false)).catch(e=>{ SV_MSG=e.message; });
+
 initChat();
 
 updateHeader();
