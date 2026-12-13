@@ -6,6 +6,7 @@ Web apps personals (PWA, en català), publicades amb GitHub Pages a https://padr
 |---|---|---|
 | `torna/` | **Torna** — disciplina i no abandonar les tasques, amb enfocament psicoanalític | `/pacagh/torna/` |
 | `pen/` | **PEN** — pla d'entrenament i nutrició | `/pacagh/pen/` |
+| `hpo/` | **Pisos HPO** — només una redirecció: l'app viu al repositori `padrocatalan/rshpo-monitor` (s'actualitza sola cada 3 hores) | `/pacagh/hpo/` → `/rshpo-monitor/` |
 
 - `index.html` (arrel) és la pàgina d'inici que enllaça totes les apps.
 - `pla/` i `sw.js` de l'arrel només existeixen perquè les adreces antigues (`/pacagh/pla/` i `/pacagh/`) continuïn funcionant: redirigeixen i desactiven els service workers antics.
