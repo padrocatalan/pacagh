@@ -1048,7 +1048,7 @@ function renderWizard(pane){
         <div><label for="wz-s">Inici del pla</label><input type="date" id="wz-s" value="${esc(F.start)}"></div></div>
       <div class="fgrid" style="margin:0"><div><label for="wz-k">Distància</label><select id="wz-k">${DISTS.map(([v,l])=>`<option value="${v}" ${v===dsel?'selected':''}>${l}</option>`).join('')}</select></div>
         <div><label for="wz-ko">Altra (km)</label><input type="text" id="wz-ko" inputmode="decimal" value="${esc(F.distO)}" ${dsel?'disabled':''}></div></div>
-      <div><label for="wz-t">Temps objectiu (h:mm:ss, o mm:ss en curses curtes)</label><input type="text" id="wz-t" inputmode="numeric" value="${esc(F.target)}" placeholder="1:45:00 o 1.45.00"></div>
+      <div><label for="wz-t">Temps objectiu (p. ex. 1.45.00 o 1:45:00; en curses curtes 48.30)</label><input type="text" id="wz-t" inputmode="numeric" value="${esc(F.target)}" placeholder="1:45:00 o 1.45.00"></div>
       <div><label>Dies que pots córrer</label>${dayT('run',F.runDays)}</div>
       <div><label for="wz-l">Dia de la tirada llarga</label><select id="wz-l">${WD_ORDER.map(d=>`<option value="${d}" ${d===F.longDay?'selected':''}>${WD_FULL[d]}</option>`).join('')}</select></div>
       <div><label>Dies de gimnàs</label>${dayT('gym',F.gymDays)}</div>
