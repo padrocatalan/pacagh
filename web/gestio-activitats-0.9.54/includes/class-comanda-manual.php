@@ -48,6 +48,9 @@ class LGA_Comanda_Manual {
 			add_action( $h, array( __CLASS__, 'envia_traspassades' ), 45 );
 		}
 		add_action( 'woocommerce_order_status_cancelled', array( __CLASS__, 'espera_cancellada' ), 40 );
+		// Comanda de l'oficina enviada a la paperera sense pagar: les places s'alliberen.
+		add_action( 'wp_trash_post', array( __CLASS__, 'paperera' ) );
+		add_action( 'woocommerce_before_trash_order', array( __CLASS__, 'paperera' ) );
 
 		// Fitxa de la comanda: entrades editables.
 		add_action( 'init', array( __CLASS__, 'substitueix_caixa' ), 20 );
@@ -476,6 +479,19 @@ class LGA_Comanda_Manual {
 		}
 	}
 
+	public static function paperera( $order_id ) {
+		$o = wc_get_order( $order_id );
+		if ( ! $o instanceof WC_Order || ! self::es_manual( $o ) || $o->is_paid() ) {
+			return;
+		}
+		foreach ( LGA_Tickets::per_ordre( $order_id ) as $t ) {
+			if ( 'pendent' === $t->estat ) {
+				LGA_Tickets::set_estat( $t->id, 'anullada', array( 'notes' => 'Comanda cancel·lada: comanda eliminada.' ) );
+			}
+		}
+		self::espera_cancellada( $order_id );
+	}
+
 	public static function espera_cancellada( $order_id ) {
 		$o = wc_get_order( $order_id );
 		$e = $o ? absint( $o->get_meta( self::META_ESPERA ) ) : 0;
@@ -492,8 +508,26 @@ class LGA_Comanda_Manual {
 
 	public static function substitueix_caixa() {
 		if ( class_exists( 'LGA_Tickets_Woo' ) ) {
+			// La caixa antiga era a la columna estreta de la dreta: ara és un quadre a la columna principal.
 			remove_action( 'woocommerce_admin_order_data_after_order_details', array( LGA_Tickets_Woo::instance(), 'admin_comanda' ) );
-			add_action( 'woocommerce_admin_order_data_after_order_details', array( __CLASS__, 'caixa' ) );
+			add_action( 'add_meta_boxes', array( __CLASS__, 'quadre' ), 20, 2 );
+		}
+	}
+
+	public static function quadre( $tipus = '', $obj = null ) {
+		$pantalles = array( 'shop_order' );
+		if ( function_exists( 'wc_get_page_screen_id' ) ) {
+			$pantalles[] = wc_get_page_screen_id( 'shop-order' );
+		}
+		foreach ( array_unique( array_filter( $pantalles ) ) as $p ) {
+			add_meta_box( 'lga-cm-entrades', 'Entrades', array( __CLASS__, 'caixa_quadre' ), $p, 'normal', 'high' );
+		}
+	}
+
+	public static function caixa_quadre( $obj ) {
+		$order = $obj instanceof WC_Order ? $obj : ( isset( $obj->ID ) ? wc_get_order( $obj->ID ) : null );
+		if ( $order ) {
+			self::caixa( $order );
 		}
 	}
 
@@ -509,7 +543,7 @@ class LGA_Comanda_Manual {
 		if ( ! $tickets && ! $sense ) {
 			return;
 		}
-		echo '<div class="form-field form-field-wide lga-cm-caixa"><h3>Entrades</h3>';
+		echo '<div class="lga-cm-caixa">';
 		if ( $sense ) {
 			echo '<p style="color:#b32d2e"><strong>Atenció:</strong> aquesta línia d’entrades s’ha afegit a mà i <strong>no generarà entrades</strong> en pagar-se. Fes la comanda des de <a href="' . esc_url( self::url( $sense ) ) . '">Comanda amb enllaç de pagament</a>.</p>';
 		}
@@ -522,13 +556,13 @@ class LGA_Comanda_Manual {
 			return;
 		}
 		wp_nonce_field( 'lga_cm_canvi', 'lga_cm_nonce' );
-		echo '<table class="widefat striped" style="margin:6px 0"><thead><tr><th>Codi</th><th>Entrada</th><th>Estat</th><th>Assistent</th><th>DNI</th><th>Correu on va</th></tr></thead><tbody>';
+		echo '<table class="widefat striped" style="margin:6px 0;width:100%"><thead><tr><th>Codi</th><th>Entrada</th><th>Estat</th><th>Assistent</th><th>DNI</th><th>Correu on va</th></tr></thead><tbody>';
 		foreach ( $tickets as $t ) {
 			$edit = in_array( $t->estat, array( 'pendent', 'valida' ), true );
 			echo '<tr><td><code>' . esc_html( $t->codi ) . '</code></td><td>' . esc_html( $t->tipus_nom ) . '</td><td>' . esc_html( LGA_Tickets::ESTATS[ $t->estat ] ?? $t->estat ) . '</td>';
 			if ( $edit ) {
 				printf(
-					'<td><input type="text" name="lga_cm[%1$d][nom]" value="%2$s" style="width:100%%"></td><td><input type="text" name="lga_cm[%1$d][dni]" value="" placeholder="%3$s" size="10"></td><td><input type="email" name="lga_cm[%1$d][email]" value="%4$s" style="width:100%%"></td>',
+					'<td><input type="text" name="lga_cm[%1$d][nom]" value="%2$s" style="width:100%%;min-width:140px"></td><td><input type="text" name="lga_cm[%1$d][dni]" value="" placeholder="%3$s" size="10"></td><td><input type="email" name="lga_cm[%1$d][email]" value="%4$s" style="width:100%%;min-width:140px"></td>',
 					(int) $t->id,
 					esc_attr( $t->nom ),
 					esc_attr( $t->dni_mascara ?: 'nou DNI' ),
@@ -540,7 +574,7 @@ class LGA_Comanda_Manual {
 			echo '</tr>';
 		}
 		echo '</tbody></table>';
-		echo '<p style="margin:4px 0"><label><input type="checkbox" name="lga_cm_envia" value="1" checked> Envia l’entrada nova per correu</label><br><small>Canvia el nom, el DNI o el correu i desa la comanda («Actualitza»). L’entrada canviada rep un <strong>codi QR nou</strong> (l’antic deixa de servir). Si canvia el correu, la persona nova rep només la seva entrada i la pot gestionar des de l’àrea privada. Els diners de qualsevol devolució tornen a la targeta de qui va pagar la comanda.</small></p>';
+		echo '<p style="margin:4px 0"><label style="display:inline"><input type="checkbox" name="lga_cm_envia" value="1" checked style="width:auto;min-width:0"> Envia l’entrada nova per correu</label><br><small>Canvia el nom, el DNI o el correu i desa la comanda («Actualitza»). L’entrada canviada rep un <strong>codi QR nou</strong> (l’antic deixa de servir). Si canvia el correu, la persona nova rep només la seva entrada i la pot gestionar des de l’àrea privada. Els diners de qualsevol devolució tornen a la targeta de qui va pagar la comanda.</small></p>';
 		$ev = (int) $tickets[0]->event_id;
 		echo '<p><a href="' . esc_url( add_query_arg( 's', $order->get_id(), self::url_entrades( $ev ) ) ) . '">Gestiona aquestes entrades</a></p></div>';
 	}
