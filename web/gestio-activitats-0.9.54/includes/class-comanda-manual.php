@@ -39,6 +39,8 @@ class LGA_Comanda_Manual {
 		add_action( 'lga_tk_neteja', array( __CLASS__, 'caduca' ), 5 );
 		add_action( 'woocommerce_order_status_failed', array( __CLASS__, 'fallida' ), 20 );
 		add_action( 'woocommerce_email_before_order_table', array( __CLASS__, 'text_termini' ), 5, 4 );
+		// El correu de «factura / detalls de la comanda» no passa pel filtre d'activació: la marca de l'Ateneu s'hi activa aquí (també en reenviar-lo des de la comanda).
+		add_filter( 'woocommerce_email_recipient_customer_invoice', array( __CLASS__, 'marca_factura' ), 5, 3 );
 
 		// Llista d'espera.
 		foreach ( array( 'woocommerce_payment_complete', 'woocommerce_order_status_processing', 'woocommerce_order_status_completed' ) as $h ) {
@@ -386,6 +388,13 @@ class LGA_Comanda_Manual {
 		$emails['WC_Email_Customer_Invoice']->trigger( $order->get_id(), $order );
 		$order->add_order_note( 'Enllaç de pagament enviat a ' . $order->get_billing_email() . '.' );
 		return true;
+	}
+
+	public static function marca_factura( $recipient, $object, $email ) {
+		if ( class_exists( 'LGA_Tickets_Woo' ) && $object instanceof WC_Order ) {
+			LGA_Tickets_Woo::instance()->correu_woo_activat( true, $object, $email );
+		}
+		return $recipient;
 	}
 
 	/** Al correu amb l'enllaç: fins quan es pot pagar. */

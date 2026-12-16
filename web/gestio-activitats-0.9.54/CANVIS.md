@@ -1,5 +1,8 @@
 # L'Aliança – Gestió d'Activitats · Canvis
 
+## 0.9.54 (16/12/2026)
+- Comanda amb enllaç de pagament: el correu amb l'enllaç (i en reenviar «Detalls de la comanda» des de la fitxa) ara surt amb la capçalera i els colors de l'Aliança, no amb els de la UPT.
+
 ## 0.9.53 (16/12/2026)
 - Comanda amb enllaç de pagament (botó «💳 Comanda amb enllaç de pagament» a «Entrades i assistents»): l'oficina crea una comanda de WooCommerce amb entrades de l'activitat (tipus, quantitat, preu, despeses de gestió opcionals, assistents i DNI) i el client rep el correu de WooCommerce amb l'enllaç per pagar i el termini (12 h – 7 dies, mai més enllà de l'inici). Les places queden retingudes com a «pendent de pagament» encara que l'activitat estigui exhaurida (no cal ampliar l'aforament i el web la segueix mostrant exhaurida). En pagar: entrades vàlides, QR, PDF, correu i punts, com una compra del web. Si no paga a temps, la comanda es cancel·la i les places s'alliberen (revisió cada hora). Un pagament fallit dins del termini no allibera les places.
 - Llista d'espera: al formulari es pot triar una persona de la llista (omple nom, correu, mòbil i quantitat). Mentre té la comanda queda «Avisada» (no rep avisos de revenda); quan paga, «Ha comprat»; si no paga, «No ha comprat a temps».
