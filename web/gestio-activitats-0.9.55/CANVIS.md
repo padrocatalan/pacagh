@@ -1,5 +1,8 @@
 # L'Aliança – Gestió d'Activitats · Canvis
 
+## 0.9.55 (16/12/2026)
+- Comanda amb enllaç de pagament: si les entrades passen de l'aforament, aquest puja en la mateixa quantitat en crear la comanda (l'activitat segueix exhaurida: 498/498). Si la comanda es cancel·la, caduca o s'elimina sense pagar, l'aforament torna al valor d'abans. Queda anotat a la comanda.
+
 ## 0.9.54 (16/12/2026)
 - Comanda amb enllaç de pagament: el correu amb l'enllaç (i en reenviar «Detalls de la comanda» des de la fitxa) ara surt amb la capçalera i els colors de l'Aliança, no amb els de la UPT.
 - Fitxa de la comanda: el quadre «Entrades» passa a la columna principal (abans quedava tallat a la columna estreta). Si s'envia a la paperera una comanda de l'oficina sense pagar, les places s'alliberen.

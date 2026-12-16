@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       L'Aliança - Gestió d'Activitats
  * Description:       Amplia el CPT d'esdeveniments de The Events Calendar amb venda d'entrades pròpia (WooCommerce + Stripe, QR, escàner a la porta), pestanyes de gestió interna (venda d'entrades, comunicació interna, pressupost, logística i valoració), editor endreçat, banner de capçalera, preus amb format fix, duplicar i plantilles, calendari intern, avisos de tasques i importació des d'Excel.
- * Version:           0.9.54
+ * Version:           0.9.55
  * Author:            Ateneu L'Aliança de Lliçà d'Amunt
  * Text Domain:       lga
  * Requires Plugins:  the-events-calendar
@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Accés directe no permès.
 }
 
-define( 'LGA_VERSION', '0.9.54' );
+define( 'LGA_VERSION', '0.9.55' );
 define( 'LGA_PATH', plugin_dir_path( __FILE__ ) );
 define( 'LGA_URL', plugin_dir_url( __FILE__ ) );
 define( 'LGA_POST_TYPE', 'tribe_events' ); // CPT natiu de The Events Calendar.

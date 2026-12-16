@@ -25,6 +25,7 @@ class LGA_Comanda_Manual {
 	const PAGE         = 'lga-comanda-manual';
 	const META_CADUCA  = '_lga_manual_caduca';   // Timestamp: fins quan es pot pagar.
 	const META_ESPERA  = '_lga_manual_espera';   // Id de la llista d'espera.
+	const META_AFOR    = '_lga_manual_afor_extra'; // Places afegides a l'aforament per aquesta comanda.
 	const TERMINIS     = array( 12 => '12 hores', 24 => '24 hores', 48 => '48 hores', 72 => '3 dies', 168 => '7 dies' );
 
 	public static function init() {
@@ -48,6 +49,7 @@ class LGA_Comanda_Manual {
 			add_action( $h, array( __CLASS__, 'envia_traspassades' ), 45 );
 		}
 		add_action( 'woocommerce_order_status_cancelled', array( __CLASS__, 'espera_cancellada' ), 40 );
+		add_action( 'woocommerce_order_status_cancelled', array( __CLASS__, 'torna_aforament' ), 45 );
 		// Comanda de l'oficina enviada a la paperera sense pagar: les places s'alliberen.
 		add_action( 'wp_trash_post', array( __CLASS__, 'paperera' ) );
 		add_action( 'woocommerce_before_trash_order', array( __CLASS__, 'paperera' ) );
@@ -355,6 +357,18 @@ class LGA_Comanda_Manual {
 			LGA_Woo_Entitat::instance()->marca_comanda( $order );
 		}
 
+		// Si passen de l'aforament, aquest puja en la mateixa quantitat (l'activitat segueix exhaurida, sense cap finestra per comprar).
+		$afor = (int) LGA_Tickets::aforament( $ev );
+		if ( $afor > 0 ) {
+			$falta = max( 0, (int) LGA_Tickets::ocupades( $ev ) + $qty - $afor );
+			if ( $falta ) {
+				update_post_meta( $ev, '_venda_aforament', $afor + $falta );
+				$order->update_meta_data( self::META_AFOR, $falta );
+				$order->add_order_note( sprintf( 'Aforament de l\'activitat: %d → %d (+%d per aquesta comanda). Torna al valor d\'abans si es cancel·la o caduca.', $afor, $afor + $falta, $falta ) );
+				$order->save();
+			}
+		}
+
 		// Entrades pendents: retenen la plaça.
 		LGA_Tickets_Woo::instance()->crea_pendents( $order );
 
@@ -490,6 +504,34 @@ class LGA_Comanda_Manual {
 			}
 		}
 		self::espera_cancellada( $order_id );
+		self::torna_aforament( $order_id );
+	}
+
+	/** Comanda de l'oficina no pagada i cancel·lada: l'aforament torna al valor d'abans. */
+	public static function torna_aforament( $order_id ) {
+		$o = wc_get_order( $order_id );
+		$x = $o ? (int) $o->get_meta( self::META_AFOR ) : 0;
+		if ( $x < 1 || $o->is_paid() ) {
+			return;
+		}
+		foreach ( LGA_Tickets::per_ordre( $order_id ) as $t ) {
+			if ( in_array( $t->estat, array( 'valida', 'usada' ), true ) ) {
+				return;
+			}
+		}
+		$ev = 0;
+		foreach ( $o->get_items() as $it ) {
+			$d = $it->get_meta( '_lga_tk' );
+			if ( $d ) {
+				$ev = (int) $d['event'];
+			}
+		}
+		if ( $ev ) {
+			update_post_meta( $ev, '_venda_aforament', max( 0, (int) LGA_Tickets::aforament( $ev ) - $x ) );
+			$o->add_order_note( sprintf( 'Aforament de l\'activitat: -%d (comanda no pagada).', $x ) );
+		}
+		$o->update_meta_data( self::META_AFOR, 0 );
+		$o->save_meta_data();
 	}
 
 	public static function espera_cancellada( $order_id ) {
