@@ -348,6 +348,11 @@ class LGA_Comanda_Manual {
 		$order->add_item( $item );
 
 		$esp_id = absint( $in['espera'] ?? 0 );
+		if ( ! $esp_id && ! empty( $in['espera_per_correu'] ) && self::taula_espera() ) {
+			// Persona de la llista (encara que ja figuri com a «No ha comprat a temps»): es busca pel correu.
+			global $wpdb;
+			$esp_id = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM ' . self::taula_espera() . ' WHERE event_id = %d AND LOWER(email) = %s ORDER BY id DESC LIMIT 1', $ev, strtolower( $email ) ) ); // phpcs:ignore
+		}
 		$order->update_meta_data( self::META_CADUCA, $caduca );
 		$disc = trim( sanitize_text_field( $in['disculpes'] ?? '' ) );
 		if ( '' !== $disc ) {

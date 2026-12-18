@@ -1,5 +1,8 @@
 # L'Aliança – Gestió d'Activitats · Canvis
 
+## 0.9.58 (18/12/2026)
+- Comanda de l'oficina: es pot lligar a la llista d'espera pel correu de la persona (per recuperar comandes cancel·lades per error).
+
 ## 0.9.57 (18/12/2026)
 - Fitxa de la comanda de l'oficina (pendent): botó «Envia'm una prova del correu» al correu que indiquis, sense que el client rebi res. El correu pot portar una frase inicial (p. ex. disculpes) si la comanda es crea amb aquest text.
 
