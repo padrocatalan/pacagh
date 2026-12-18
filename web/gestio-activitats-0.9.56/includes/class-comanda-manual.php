@@ -438,7 +438,8 @@ class LGA_Comanda_Manual {
 		) );
 		foreach ( $ids as $id ) {
 			$o = wc_get_order( $id );
-			if ( $o && ! $o->is_paid() && self::es_manual( $o ) ) {
+			// Comprova el termini aquí (wc_get_orders pot ignorar el filtre per meta i tornar totes les pendents).
+			if ( $o && ! $o->is_paid() && self::es_manual( $o ) && (int) $o->get_meta( self::META_CADUCA ) < time() ) {
 				$o->update_status( 'cancelled', 'Termini de pagament acabat: places alliberades.' );
 			}
 		}

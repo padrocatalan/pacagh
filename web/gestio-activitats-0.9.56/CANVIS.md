@@ -1,5 +1,8 @@
 # L'Aliança – Gestió d'Activitats · Canvis
 
+## 0.9.56 (18/12/2026)
+- Comandes de l'oficina: error corregit. La revisió horària cancel·lava totes les comandes pendents de l'oficina encara que no haguessin arribat al termini (i avisava el client i la llista d'espera). Ara només cancel·la les que han passat del termini.
+
 ## 0.9.55 (16/12/2026)
 - Comanda amb enllaç de pagament: si les entrades passen de l'aforament, aquest puja en la mateixa quantitat en crear la comanda (l'activitat segueix exhaurida: 498/498). Si la comanda es cancel·la, caduca o s'elimina sense pagar, l'aforament torna al valor d'abans. Queda anotat a la comanda.
 
