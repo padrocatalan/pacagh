@@ -1,5 +1,8 @@
 # L'Aliança – Gestió d'Activitats · Canvis
 
+## 0.9.57 (18/12/2026)
+- Fitxa de la comanda de l'oficina (pendent): botó «Envia'm una prova del correu» al correu que indiquis, sense que el client rebi res. El correu pot portar una frase inicial (p. ex. disculpes) si la comanda es crea amb aquest text.
+
 ## 0.9.56 (18/12/2026)
 - Comandes de l'oficina: error corregit. La revisió horària cancel·lava totes les comandes pendents de l'oficina encara que no haguessin arribat al termini (i avisava el client i la llista d'espera). Ara només cancel·la les que han passat del termini.
 

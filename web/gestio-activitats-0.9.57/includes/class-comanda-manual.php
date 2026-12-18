@@ -25,6 +25,7 @@ class LGA_Comanda_Manual {
 	const PAGE         = 'lga-comanda-manual';
 	const META_CADUCA  = '_lga_manual_caduca';   // Timestamp: fins quan es pot pagar.
 	const META_ESPERA  = '_lga_manual_espera';   // Id de la llista d'espera.
+	const META_DISCULPES = '_lga_manual_disculpes'; // Frase d'inici del correu (p. ex. recuperació d'una cancel·lació).
 	const META_AFOR    = '_lga_manual_afor_extra'; // Places afegides a l'aforament per aquesta comanda.
 	const TERMINIS     = array( 12 => '12 hores', 24 => '24 hores', 48 => '48 hores', 72 => '3 dies', 168 => '7 dies' );
 
@@ -50,6 +51,7 @@ class LGA_Comanda_Manual {
 		}
 		add_action( 'woocommerce_order_status_cancelled', array( __CLASS__, 'espera_cancellada' ), 40 );
 		add_action( 'woocommerce_order_status_cancelled', array( __CLASS__, 'torna_aforament' ), 45 );
+		add_action( 'admin_post_lga_cm_prova', array( __CLASS__, 'envia_prova' ) );
 		// Comanda de l'oficina enviada a la paperera sense pagar: les places s'alliberen.
 		add_action( 'wp_trash_post', array( __CLASS__, 'paperera' ) );
 		add_action( 'woocommerce_before_trash_order', array( __CLASS__, 'paperera' ) );
@@ -347,6 +349,10 @@ class LGA_Comanda_Manual {
 
 		$esp_id = absint( $in['espera'] ?? 0 );
 		$order->update_meta_data( self::META_CADUCA, $caduca );
+		$disc = trim( sanitize_text_field( $in['disculpes'] ?? '' ) );
+		if ( '' !== $disc ) {
+			$order->update_meta_data( self::META_DISCULPES, $disc );
+		}
 		if ( $esp_id ) {
 			$order->update_meta_data( self::META_ESPERA, $esp_id );
 		}
@@ -397,14 +403,41 @@ class LGA_Comanda_Manual {
 	}
 
 	/** Correu de WooCommerce «Factura / detalls de la comanda» amb l'enllaç per pagar. */
-	public static function envia_enllac( $order ) {
+	public static function envia_enllac( $order, $a = '' ) {
 		$emails = WC()->mailer()->get_emails();
 		if ( empty( $emails['WC_Email_Customer_Invoice'] ) ) {
 			return false;
 		}
+		$canvia = null;
+		if ( $a && is_email( $a ) ) {
+			$canvia = function () use ( $a ) {
+				return $a;
+			};
+			add_filter( 'woocommerce_email_recipient_customer_invoice', $canvia, 99 );
+		}
 		$emails['WC_Email_Customer_Invoice']->trigger( $order->get_id(), $order );
-		$order->add_order_note( 'Enllaç de pagament enviat a ' . $order->get_billing_email() . '.' );
+		if ( $canvia ) {
+			remove_filter( 'woocommerce_email_recipient_customer_invoice', $canvia, 99 );
+		}
+		$order->add_order_note( ( $canvia ? 'Prova de l\'enllaç de pagament enviada a ' . $a : 'Enllaç de pagament enviat a ' . $order->get_billing_email() ) . '.' );
 		return true;
+	}
+
+	/** Prova del correu al correu de l'administrador (no al client). */
+	public static function envia_prova() {
+		if ( ! self::pot() ) {
+			wp_die( 'No tens permís.' );
+		}
+		check_admin_referer( 'lga_cm_prova' );
+		$o = wc_get_order( absint( $_POST['order'] ?? 0 ) ); // phpcs:ignore
+		$a = sanitize_email( wp_unslash( $_POST['a'] ?? '' ) ); // phpcs:ignore
+		if ( $o && self::es_manual( $o ) && is_email( $a ) && self::envia_enllac( $o, $a ) ) {
+			self::avisa( 'success', 'Prova enviada a ' . esc_html( $a ) . ' (el client no ha rebut res).' );
+		} else {
+			self::avisa( 'error', 'No s\'ha pogut enviar la prova.' );
+		}
+		wp_safe_redirect( $o ? $o->get_edit_order_url() : admin_url() );
+		exit;
 	}
 
 	public static function marca_factura( $recipient, $object, $email ) {
@@ -420,6 +453,10 @@ class LGA_Comanda_Manual {
 			return;
 		}
 		$quan = wp_date( 'j/n/Y \a \l\e\s H:i', (int) $order->get_meta( self::META_CADUCA ) );
+		$disc = (string) $order->get_meta( self::META_DISCULPES );
+		if ( '' !== $disc ) {
+			echo $plain ? "\n" . esc_html( $disc ) . "\n" : '<p style="margin:0 0 12px">' . esc_html( $disc ) . '</p>';
+		}
 		$text = 'Et guardem les places fins al ' . $quan . '. Si no s’ha pagat abans, la comanda s’anul·larà i les places quedaran lliures. Quan paguis, rebràs les entrades amb el codi QR en un correu a part.';
 		if ( $plain ) {
 			echo "\n" . esc_html( $text ) . "\n\n";
@@ -593,6 +630,11 @@ class LGA_Comanda_Manual {
 		if ( self::es_manual( $order ) && ! $order->is_paid() && $order->has_status( array( 'pending', 'failed' ) ) ) {
 			$c = (int) $order->get_meta( self::META_CADUCA );
 			echo '<p>Comanda de l’oficina. Places retingudes fins al <strong>' . esc_html( wp_date( 'j/n/Y H:i', $c ) ) . '</strong>' . ( $c < time() ? ' (termini acabat: es cancel·larà en la propera revisió)' : '' ) . '.<br>Enllaç de pagament: <a href="' . esc_url( $order->get_checkout_payment_url() ) . '" target="_blank">' . esc_html( $order->get_checkout_payment_url() ) . '</a><br><small>Per tornar-lo a enviar: «Accions de la comanda» → «Envia els detalls de la comanda al client».</small></p>';
+		}
+		if ( self::es_manual( $order ) && ! $order->is_paid() && $order->has_status( array( 'pending', 'failed' ) ) ) {
+			// Fora del formulari principal (HTML no admet formularis niats): es fa amb un botó que envia una petició pròpia.
+			echo '<p><input type="email" id="lga-cm-prova-a" value="' . esc_attr( wp_get_current_user()->user_email ) . '" size="28"> <button type="button" class="button" id="lga-cm-prova" data-nonce="' . esc_attr( wp_create_nonce( 'lga_cm_prova' ) ) . '" data-order="' . (int) $order->get_id() . '" data-url="' . esc_url( admin_url( 'admin-post.php' ) ) . '">Envia’m una prova del correu a aquest correu</button> <span id="lga-cm-prova-r"></span></p>';
+			echo '<script>document.getElementById("lga-cm-prova").addEventListener("click",function(){var b=this,f=new FormData();f.append("action","lga_cm_prova");f.append("_wpnonce",b.dataset.nonce);f.append("order",b.dataset.order);f.append("a",document.getElementById("lga-cm-prova-a").value);b.disabled=true;fetch(b.dataset.url,{method:"POST",body:f,credentials:"same-origin"}).then(function(r){document.getElementById("lga-cm-prova-r").textContent=r.ok?"Prova enviada.":"Error.";b.disabled=false;});});</script>';
 		}
 		if ( ! $tickets ) {
 			echo '</div>';
